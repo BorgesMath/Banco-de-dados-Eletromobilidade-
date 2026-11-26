@@ -72,6 +72,17 @@ def test_html_embute_tudo_e_nao_fecha_o_script_antes_da_hora():
     assert "<script src" not in html and "<link" not in html  # nada carregado de fora: abre sem rede
 
 
+def test_painel_publico_nao_tem_a_validacao_contra_a_abve(dados):
+    """A comparação com a ABVE é interna: nem em resultados/, nem no HTML público."""
+    assert not list(RESULTADOS.glob("validacao_abve_*"))
+    assert dados["abve"] == {}
+    html = montar_html({"meta": {}, "serie": {}, "abve": {}})
+    aba, botao = '<section class="aba" id="aba-validacao"', '<button role="tab" data-aba="validacao"'
+    assert aba not in html and botao not in html
+    interno = montar_html({"meta": {}, "serie": {}, "abve": {"tecnologia": [[1]]}})
+    assert aba in interno and botao in interno
+
+
 def test_listar_fontes_casa_o_arquivo_lido_com_o_link(monkeypatch, tmp_path):
     for nome, arquivo in (("qualidade_modelo", "i_frota_marca_modelo_ano_setembro_2026.zip"),
                           ("qualidade_combustivel", "d_frota_combustivel_setembro_2026.xlsx")):

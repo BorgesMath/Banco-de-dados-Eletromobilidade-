@@ -30,3 +30,6 @@ pbi/
 .vscode/
 .idea/
 .DS_Store
+
+# Painel interno: tem a aba Validação, com dados da ABVE; não é publicado
+painel_interno/

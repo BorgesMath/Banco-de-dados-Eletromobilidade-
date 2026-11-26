@@ -182,9 +182,9 @@ Parquet. `publicar` copia para `resultados/` as que vão para o repositório.
 | `modelos_dimensao` | modelo | Dimensão de modelo: grafia do RENAVAM, marca canônica, origem |
 | `conciliacao_{municipio,uf,brasil}` | mês × recorte | Comparação entre as duas bases |
 | `modelo_sem_uf` | mês × classe | O grupo sem UF da base por modelo |
-| `validacao_abve_tecnologia` | período × classe | Vendas da ABVE × crescimento da frota de leves nas UFs válidas |
-| `validacao_abve_{uf,marca}` | período × UF ou marca × classe | Idem, por recorte |
-| `validacao_abve_modelo` | período × modelo | Idem, com a classe da ABVE, a da base e a do PBE |
+| `validacao_abve_tecnologia` | período × classe | Vendas da ABVE × crescimento da frota de leves nas UFs válidas (uso interno: não vai para `resultados/`) |
+| `validacao_abve_{uf,marca}` | período × UF ou marca × classe | Idem, por recorte (uso interno) |
+| `validacao_abve_modelo` | período × modelo | Idem, com a classe da ABVE, a da base e a do PBE (uso interno) |
 | `validacao_pbe` | mês × classe | Cobertura do PBE Veicular e as duas divergências |
 | `qualidade_{combustivel,modelo}` | arquivo mensal | Linhas, frota total, ajustes aplicados e se o mês entrou na série |
 | `municipios_dimensao` | município (código IBGE) | Nome oficial, UF, região e as grafias com que a SENATRAN publicou o município |
@@ -216,6 +216,15 @@ Leitura:
   que se compara.
 
 ## Validação contra a ABVE
+
+**Uso interno.** As tabelas `validacao_abve_*` ficam em `data/processed`, fora do
+repositório. `publicar` não as copia para `resultados/`, e o painel público não tem a
+aba Validação. Para ver a comparação, gere o painel interno, que fica em
+`painel_interno/` (no `.gitignore`) e se compartilha só com quem deve vê-lo:
+
+```
+eletromobilidade painel --interno
+```
 
 `eletromobilidade abve` consulta o BI Frotas da ABVE pela mesma API do Power BI
 que o navegador usa, com a chave pública do painel, e grava em `data/raw/abve/`

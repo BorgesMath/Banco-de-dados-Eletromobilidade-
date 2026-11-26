@@ -40,10 +40,6 @@ PUBLICADAS = {
     "conciliacao_uf": ("csv", "Idem, por UF."),
     "conciliacao_municipio": ("parquet", "Idem, por município."),
     "modelo_sem_uf": ("csv", "Base por modelo: o grupo sem UF ('Sem Informação') por mês e classe, que o painel do Brasil inclui e o de UF não. Nos eletrificados, tem perfil de estoque ainda não emplacado."),
-    "validacao_abve_tecnologia": ("csv", "Validação externa: vendas da ABVE x crescimento da frota da base por modelo, por período e classe (leves, UFs válidas). 2021 vem da série histórica da ABVE; de 2022 em diante, da base de vendas. A classe 'eletrificada' soma elétrico, plug-in e híbrido."),
-    "validacao_abve_uf": ("csv", "Idem, por UF (de 2022 em diante)."),
-    "validacao_abve_marca": ("csv", "Idem, por marca."),
-    "validacao_abve_modelo": ("parquet", "Idem, modelo a modelo: classe pela ABVE, classe pela base, classes do PBE Veicular e vendas x crescimento. É o teste externo da classificação."),
     "validacao_pbe": ("csv", "Validação contra o PBE Veicular do Inmetro, por mês e classe: modelos e frota que casam com o PBE e as duas divergências."),
     "qualidade_combustivel": ("csv", "Arquivos mensais da base por combustível: linhas, total, ajustes e inclusão na série."),
     "qualidade_modelo": ("csv", "Idem para a base por modelo."),
@@ -137,10 +133,16 @@ def validacao_leiame(tabelas: dict[str, pd.DataFrame]) -> list[str]:
               "campo combustível registra só uma parte dos plug-ins; o resto está como híbrido.",
               "- **Comparar com vendas:** só UFs válidas. O grupo sem UF (`modelo_sem_uf`) entra no Brasil e, "
               "nos eletrificados, é estoque ainda não emplacado."]
+    # A comparação com a ABVE é de uso interno: não entra em resultados/ (ver ``validacao.py``),
+    # e o bloco abaixo só sai quando as tabelas dela são passadas explicitamente.
     t = tabelas.get("validacao_abve_tecnologia")
-    if t is None or t.empty:
-        return linhas
-    linhas += ["", "## Validação", "",
+    if t is not None and not t.empty:
+        linhas += _validacao_abve(tabelas, t)
+    return linhas + _validacao_pbe(tabelas)
+
+
+def _validacao_abve(tabelas: dict[str, pd.DataFrame], t: pd.DataFrame) -> list[str]:
+    linhas = ["", "## Validação", "",
                "Contra as vendas da ABVE (crescimento da frota de leves nas UFs válidas x emplacamentos; ver "
                "`validacao_abve_*`):", ""]
     linhas += _tabela_validacao(t)
@@ -177,6 +179,11 @@ def validacao_leiame(tabelas: dict[str, pd.DataFrame]) -> list[str]:
             igual = atuais["mesma_classe_atual"].fillna(False).astype(bool)
             linhas[-1] += (f" Pelo rótulo atual de cada modelo, "
                            f"{_pct(atuais.loc[igual, 'vendas_abve'].sum() / atuais['vendas_abve'].sum(), False)}.")
+    return linhas
+
+
+def _validacao_pbe(tabelas: dict[str, pd.DataFrame]) -> list[str]:
+    linhas = []
     p = tabelas.get("validacao_pbe")
     if p is not None and not p.empty:
         ultimo = p[(p["ano"] == p["ano"].max()) & (p["mes"] == p[p["ano"] == p["ano"].max()]["mes"].max())]
@@ -289,10 +296,10 @@ Auditoria da classificação contra a tabela PBE Veicular do Inmetro
 (propulsão e porte declarados por versão de veículo leve):
 `src/eletromobilidade/dados/pbev.csv`, extraída do PDF do ciclo publicado em
 [Veículos Automotivos (PBE veicular)](https://www.gov.br/inmetro/pt-br/assuntos/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular).
-Validação externa (`validacao_abve_*`): emplacamentos de eletrificados leves do
-[BI Frotas da ABVE](https://abve.org.br/bi-frotas/), consultados pela API pública do
-painel (`eletromobilidade abve`). A base bruta da ABVE não é publicada aqui, só a
-comparação.
+A base também é conferida contra os emplacamentos de eletrificados leves do
+[BI Frotas da ABVE](https://abve.org.br/bi-frotas/) (`eletromobilidade abve` e
+`validar`). Essa comparação é de uso interno: nem a base da ABVE nem as tabelas da
+comparação são publicadas aqui.
 """
 
 CLASSES = {

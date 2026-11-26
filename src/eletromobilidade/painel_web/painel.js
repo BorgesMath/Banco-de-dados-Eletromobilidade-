@@ -43,6 +43,12 @@
   const S = Object.assign(PADRAO(), { aba: "inicio", modoEvo: "abs", metricaUF: "abs", metricaMun: "hab", limiteMun: 50, limiteMod: 50,
     buscaMun: "", buscaMod: "", ordMun: ["v", -1], ordMod: ["v", -1], tabelaEvo: false });
   const ABAS = ["inicio", "evolucao", "estados", "municipios", "modelos", "validacao", "dados", "faq"];
+  // a aba Validação só existe no painel interno, que traz as tabelas da ABVE
+  if (!D.abve || !D.abve.tecnologia) {
+    ABAS.splice(ABAS.indexOf("validacao"), 1);
+    document.querySelector('.abas [data-aba="validacao"]')?.remove();
+    document.getElementById("aba-validacao")?.remove();
+  }
   const FILTROS = { inicio: [], evolucao: ["periodo", "uf", "tipo", "classe", "semuf"], estados: ["mes", "tipo", "classe", "semuf-nota"],
     municipios: ["uf", "tipo", "classe"], modelos: ["uf", "tipo", "classe", "semuf"], validacao: [], dados: [], faq: [] };
 
@@ -720,7 +726,7 @@
     const texto = campo("duvida-texto"), contexto = campo("duvida-contexto");
     document.getElementById("duvida-aviso").hidden = Boolean(texto);
     if (!texto) { document.getElementById("duvida-texto").focus(); return; }
-    const titulo = "Dúvida sobre o painel: " + texto.split("\n")[0].slice(0, 60);
+    const titulo = "Painel: " + texto.split("\n")[0].slice(0, 60);
     if (b.dataset.via === "github") {
       // issue é pública: nome e e-mail ficam de fora
       const corpo = (contexto ? `**Aba e filtros:** ${contexto}\n\n` : "") + texto;
@@ -735,7 +741,7 @@
 
   // ---------- início ----------
   document.getElementById("cobertura").textContent = `${rotMes(MESES[0])} a ${rotMes(MESES[ULTIMO])}`;
-  document.getElementById("gerado").innerHTML = `Atualizado em ${D.meta.gerado.split("-").reverse().join("/")} · <a href="${D.meta.repositorio}">repositório</a>`;
+  document.getElementById("gerado").textContent = `Atualizado em ${D.meta.gerado.split("-").reverse().join("/")}`;
   montarFiltros();
   segmentado("evo-modo", "modoEvo", desenharEvolucao);
   segmentado("uf-metrica", "metricaUF", desenharEstados);
