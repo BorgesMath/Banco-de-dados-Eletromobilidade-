@@ -1,6 +1,6 @@
 # Resultados
 
-Gerado por `eletromobilidade publicar` a partir de `data/processed` em 2026-11-12 17:29 UTC (código no commit `095a737`). Não edite à mão: rode `processar` e `publicar` de novo.
+Gerado por `eletromobilidade publicar` a partir de `data/processed` em 2026-11-26 20:33 UTC (código no commit `e107cff`). Não edite à mão: rode `processar` e `publicar` de novo.
 
 ## Cobertura
 
@@ -27,38 +27,6 @@ Gerado por `eletromobilidade publicar` a partir de `data/processed` em 2026-11-1
 - **Plug-in x híbrido convencional, marca, modelo, ano de fabricação e tipo de veículo:** `modelo_*`, tecnologia inferida do nome do modelo e validada abaixo. O rótulo HIBRIDO PLUG-IN do campo combustível registra só uma parte dos plug-ins; o resto está como híbrido.
 - **Comparar com vendas:** só UFs válidas. O grupo sem UF (`modelo_sem_uf`) entra no Brasil e, nos eletrificados, é estoque ainda não emplacado.
 
-## Validação
-
-Contra as vendas da ABVE (crescimento da frota de leves nas UFs válidas x emplacamentos; ver `validacao_abve_*`):
-
-| Período | Eletrificados | Elétricos | Plug-in | Híbridos | Híbridos leves (fora da frota eletrificada) |
-|---|---:|---:|---:|---:|---:|
-| 01/2021 a 12/2021 | 34.198 / 34.990 (−2,3%) | 2.869 / 2.851 (+0,6%) | 10.998 / 11.461 (−4,0%) | 20.331 / 20.678 (−1,7%) | — |
-| 01/2022 a 12/2022 | 39.623 / 43.005 (−7,9%) | 8.467 / 8.457 (+0,1%) | 9.582 / 11.503 (−16,7%) | 21.573 / 23.045 (−6,4%) | 10.113 / 6.239 (+62,1%) |
-| 01/2023 a 12/2023 | 79.636 / 82.742 (−3,8%) | 19.333 / 19.310 (+0,1%) | 32.162 / 33.049 (−2,7%) | 28.140 / 30.383 (−7,4%) | 15.622 / 11.185 (+39,7%) |
-| 01/2024 a 12/2024 | 156.921 / 161.321 (−2,7%) | 61.537 / 61.615 (−0,1%) | 62.321 / 64.010 (−2,6%) | 33.062 / 35.696 (−7,4%) | 19.882 / 16.036 (+24,0%) |
-| 01/2025 a 12/2025 | 222.090 / 223.896 (−0,8%) | 79.772 / 80.184 (−0,5%) | 98.319 / 99.996 (−1,7%) | 43.998 / 43.716 (+0,6%) | 61.865 / 61.356 (+0,8%) |
-| 01/2026 a 09/2026 | 381.425 / 381.609 (−0,0%) | 165.540 / 165.820 (−0,2%) | 137.640 / 137.637 (+0,0%) | 78.245 / 78.152 (+0,1%) | 50.964 / 51.692 (−1,4%) |
-| 01/2021 a 09/2026 (acumulado) | 913.893 / 927.563 (−1,5%) | 337.518 / 338.237 (−0,2%) | 351.022 / 357.656 (−1,9%) | 225.349 / 231.670 (−2,7%) | 160.862 / 146.508 (+9,8%) |
-
-Cada célula: crescimento da frota / vendas da ABVE (diferença).
-
-A ABVE muda o rótulo de alguns modelos com o tempo e não reescreve o histórico: o Tiggo 7 Pro "HA" é HEV Flex até 2024 e MHEV 48V desde 2025. A base dá uma classe só a cada texto, então a mesma conta sai também com todo o histórico no rótulo mais recente de cada modelo (2021 não muda: a série histórica não tem modelo):
-
-| Período | Eletrificados | Elétricos | Plug-in | Híbridos | Híbridos leves (fora da frota eletrificada) |
-|---|---:|---:|---:|---:|---:|
-| 01/2021 a 12/2021 | 34.198 / 34.990 (−2,3%) | 2.869 / 2.851 (+0,6%) | 10.998 / 11.461 (−4,0%) | 20.331 / 20.678 (−1,7%) | — |
-| 01/2022 a 12/2022 | 39.623 / 40.190 (−1,4%) | 8.467 / 8.457 (+0,1%) | 9.582 / 10.001 (−4,2%) | 21.573 / 21.732 (−0,7%) | 10.113 / 9.054 (+11,7%) |
-| 01/2023 a 12/2023 | 79.636 / 79.749 (−0,1%) | 19.333 / 19.310 (+0,1%) | 32.162 / 32.282 (−0,4%) | 28.140 / 28.157 (−0,1%) | 15.622 / 14.178 (+10,2%) |
-| 01/2024 a 12/2024 | 156.921 / 157.343 (−0,3%) | 61.537 / 61.618 (−0,1%) | 62.321 / 62.664 (−0,5%) | 33.062 / 33.061 (+0,0%) | 19.882 / 20.014 (−0,7%) |
-| 01/2025 a 12/2025 | 222.090 / 222.212 (−0,1%) | 79.772 / 80.184 (−0,5%) | 98.319 / 98.580 (−0,3%) | 43.998 / 43.448 (+1,3%) | 61.865 / 63.040 (−1,9%) |
-| 01/2026 a 09/2026 | 381.425 / 381.603 (−0,0%) | 165.540 / 165.820 (−0,2%) | 137.640 / 137.633 (+0,0%) | 78.245 / 78.150 (+0,1%) | 50.964 / 51.698 (−1,4%) |
-| 01/2021 a 09/2026 (acumulado) | 913.893 / 916.087 (−0,2%) | 337.518 / 338.240 (−0,2%) | 351.022 / 352.621 (−0,5%) | 225.349 / 225.226 (+0,1%) | 160.862 / 157.984 (+1,8%) |
-
-**O quanto a comparação depende da ABVE.** As regras da base por modelo seguem o rótulo atual da ABVE onde as vendas e o crescimento da frota do mesmo texto batem. A contagem continua independente: o crescimento de cada texto sai do RENAVAM. O que se tomou da ABVE foi a classe, e o peso disso está quase todo no híbrido leve, em que o nome do modelo não diz que o motor é de 48 V: lá, a diferença pequena no rótulo atual é em boa parte construída. Em elétrico, plug-in e híbrido, os textos que mudaram de classe pesam 0,4% das vendas. A validação independente da classe é a do PBE Veicular do Inmetro, abaixo.
-
-Modelo a modelo (01/2022 a 09/2026): 849 de 856 textos de modelo da ABVE casam com a base, 100,0% das vendas; nos eletrificados, 98,9% das vendas têm a mesma classe nas duas fontes. Pelo rótulo atual de cada modelo, 99,8%.
-
 Contra o PBE Veicular do Inmetro (set/2026): 78,9% da frota eletrificada casa com o PBE; 18 modelos e 6.867 veículos com classe que o PBE não registra (ver `validacao_pbe`).
 
 ## Arquivos
@@ -84,10 +52,6 @@ Contra o PBE Veicular do Inmetro (set/2026): 78,9% da frota eletrificada casa co
 | `conciliacao_uf.csv` | 2.025 | Idem, por UF. |
 | `conciliacao_municipio.parquet` | 417.997 | Idem, por município. |
 | `modelo_sem_uf.csv` | 584 | Base por modelo: o grupo sem UF ('Sem Informação') por mês e classe, que o painel do Brasil inclui e o de UF não. Nos eletrificados, tem perfil de estoque ainda não emplacado. |
-| `validacao_abve_tecnologia.csv` | 41 | Validação externa: vendas da ABVE x crescimento da frota da base por modelo, por período e classe (leves, UFs válidas). 2021 vem da série histórica da ABVE; de 2022 em diante, da base de vendas. A classe 'eletrificada' soma elétrico, plug-in e híbrido. |
-| `validacao_abve_uf.csv` | 814 | Idem, por UF (de 2022 em diante). |
-| `validacao_abve_marca.csv` | 1.103 | Idem, por marca. |
-| `validacao_abve_modelo.parquet` | 3.019 | Idem, modelo a modelo: classe pela ABVE, classe pela base, classes do PBE Veicular e vendas x crescimento. É o teste externo da classificação. |
 | `validacao_pbe.csv` | 584 | Validação contra o PBE Veicular do Inmetro, por mês e classe: modelos e frota que casam com o PBE e as duas divergências. |
 | `qualidade_combustivel.csv` | 76 | Arquivos mensais da base por combustível: linhas, total, ajustes e inclusão na série. |
 | `qualidade_modelo.csv` | 76 | Idem para a base por modelo. |
