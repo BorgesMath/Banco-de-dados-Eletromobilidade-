@@ -8,23 +8,32 @@
 <style>/*__ESTILO__*/</style>
 </head>
 <body>
+<div class="govbar">
+  <img class="marca-governo" src="/*__MARCA__*/" alt="Ministério de Minas e Energia · Governo do Brasil">
+</div>
+<div class="layout">
+  <aside class="lateral">
+    <div class="marca">
+      <span>Departamento de Eletromobilidade (DEMOB)</span>
+      <b>Painel da Eletromobilidade</b>
+    </div>
+    <nav class="abas" role="tablist" aria-label="Seções do painel">
+      <button role="tab" data-aba="inicio">Início</button>
+      <button role="tab" data-aba="evolucao">Evolução</button>
+      <button role="tab" data-aba="estados">Estados</button>
+      <button role="tab" data-aba="municipios">Municípios</button>
+      <button role="tab" data-aba="modelos">Marcas e modelos</button>
+      <button role="tab" data-aba="validacao" class="interna">Validação (interna)</button>
+      <button role="tab" data-aba="dados">Dados</button>
+      <button role="tab" data-aba="faq">Dúvidas</button>
+    </nav>
+  </aside>
+
 <div class="app">
   <header class="topo">
-    <div class="olho">db-demob · Base de dados de eletromobilidade</div>
     <h1>Frota eletrificada no Brasil</h1>
     <p class="sub">Veículos elétricos e híbridos registrados no RENAVAM, tratados modelo a modelo · <span id="cobertura"></span></p>
   </header>
-
-  <nav class="abas" role="tablist" aria-label="Seções do painel">
-    <button role="tab" data-aba="inicio">Início</button>
-    <button role="tab" data-aba="evolucao">Evolução</button>
-    <button role="tab" data-aba="estados">Estados</button>
-    <button role="tab" data-aba="municipios">Municípios</button>
-    <button role="tab" data-aba="modelos">Marcas e modelos</button>
-    <button role="tab" data-aba="validacao" class="interna">Validação (interna)</button>
-    <button role="tab" data-aba="dados">Dados</button>
-    <button role="tab" data-aba="faq">Dúvidas</button>
-  </nav>
 
   <section class="filtros" id="filtros" aria-label="Filtros"></section>
 
@@ -206,6 +215,7 @@
     <span>Fonte: SENATRAN (RENAVAM), tratado no db-demob. ABVE: BI Frotas. Inmetro: PBE Veicular. IBGE: estimativas de população.</span>
     <span id="gerado"></span>
   </footer>
+</div>
 </div>
 <div class="tooltip" id="tooltip" role="status" hidden></div>
 <script>/*__D3__*/</script>

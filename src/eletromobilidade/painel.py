@@ -22,6 +22,7 @@ união dos municípios, na própria página. ``--atualizar-malha`` baixa de novo
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 from datetime import datetime, timezone
@@ -237,10 +238,22 @@ def _json_seguro(dados: dict) -> str:
     return json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
+def fontes_css(modelo: Path = MODELO) -> str:
+    """Rawline (fonte do padrão gov.br, licença SIL OFL) embutida: o HTML abre sem rede."""
+    regras = []
+    for arquivo in sorted(modelo.glob("rawline-*.woff2")):
+        peso = arquivo.stem.split("-")[1]
+        codigo = base64.b64encode(arquivo.read_bytes()).decode("ascii")
+        regras.append(f'@font-face{{font-family:"Rawline";font-weight:{peso};font-style:normal;'
+                      f'font-display:swap;src:url(data:font/woff2;base64,{codigo}) format("woff2")}}')
+    return "\n".join(regras)
+
+
 def montar_html(dados: dict, modelo: Path = MODELO) -> str:
     pagina = (modelo / "painel.html").read_text(encoding="utf-8")
     trocas = {
-        "/*__ESTILO__*/": (modelo / "painel.css").read_text(encoding="utf-8"),
+        "/*__MARCA__*/": "data:image/png;base64," + base64.b64encode((modelo / "marca_governo.png").read_bytes()).decode("ascii"),
+        "/*__ESTILO__*/": fontes_css(modelo) + "\n" + (modelo / "painel.css").read_text(encoding="utf-8"),
         "/*__D3__*/": (modelo / "d3.min.js").read_text(encoding="utf-8"),
         "/*__TOPOJSON__*/": (modelo / "topojson-client.min.js").read_text(encoding="utf-8"),
         "/*__MALHA__*/": f"window.DEMOB_MALHA = {(modelo / 'malha_municipios.json').read_text(encoding='utf-8')};",
