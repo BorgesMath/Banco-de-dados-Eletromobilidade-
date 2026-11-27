@@ -42,7 +42,7 @@
       <div class="cartoes" id="inicio-cartoes"></div>
       <div class="grade-2">
         <article class="painel largo">
-          <header class="painel-cab"><h2>Frota eletrificada por tecnologia</h2><p>Brasil, UFs informadas, todos os tipos de veículo, em veículos</p></header>
+          <header class="painel-cab"><h2>Frota eletrificada por tecnologia</h2><p>Brasil, todos os tipos de veículo · só veículos com UF informada na base da SENATRAN</p></header>
           <div class="grafico" id="inicio-grafico"></div>
         </article>
         <article class="painel">
@@ -50,7 +50,7 @@
           <div id="inicio-composicao"></div>
           <div class="notas">
             <p><b>Eletrificada</b> soma elétricos (BEV), híbridos plug-in (PHEV), híbridos (HEV) e célula de combustível. O <b>híbrido leve</b> (MHEV, 12/48 V) aparece à parte e não entra na soma.</p>
-            <p>Use as abas para filtrar por UF, tipo de veículo e tecnologia. Os dados tratados e os arquivos originais da SENATRAN estão em <a href="#dados" data-ir="dados">Dados</a>.</p>
+            <p>Os dados tratados e os arquivos originais da SENATRAN estão em <a href="#dados" data-ir="dados">Dados</a>.</p>
           </div>
         </article>
       </div>
@@ -62,8 +62,8 @@
         <header class="painel-cab linha">
           <div><h2 id="evo-titulo">Frota por tecnologia</h2><p id="evo-sub"></p></div>
           <div class="segmentado" id="evo-modo" role="radiogroup" aria-label="Unidade">
-            <button data-v="abs" aria-pressed="true">Veículos</button>
-            <button data-v="pct" aria-pressed="false">Composição %</button>
+            <button data-v="abs" aria-pressed="false">Veículos</button>
+            <button data-v="pct" aria-pressed="true">Composição %</button>
           </div>
         </header>
         <div class="legenda" id="evo-legenda"></div>
@@ -212,7 +212,7 @@
   </main>
 
   <footer class="rodape">
-    <span>Fonte: SENATRAN (RENAVAM), tratado no db-demob. ABVE: BI Frotas. Inmetro: PBE Veicular. IBGE: estimativas de população.</span>
+    <span>Fonte: elaboração própria a partir de dados da SENATRAN, com classificação de tecnologia pelo PBE Veicular do Inmetro e por <a id="link-regras" href="#" target="_blank" rel="noopener">tabelas internas de classificação, públicas no repositório</a>.</span>
     <span id="gerado"></span>
   </footer>
 </div>

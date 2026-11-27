@@ -40,7 +40,7 @@
   // ---------- estado ----------
   const PADRAO = () => ({ de: 0, ate: ULTIMO, ufs: new Set(), tipos: new Set(TP.map((_, i) => i)),
     classes: new Set(ELETRIFICADAS), semUF: false });
-  const S = Object.assign(PADRAO(), { aba: "inicio", modoEvo: "abs", metricaUF: "abs", metricaMun: "hab", limiteMun: 50, limiteMod: 50,
+  const S = Object.assign(PADRAO(), { aba: "inicio", modoEvo: "pct", metricaUF: "abs", metricaMun: "hab", limiteMun: 50, limiteMod: 50,
     buscaMun: "", buscaMod: "", ordMun: ["v", -1], ordMod: ["v", -1], tabelaEvo: false });
   const ABAS = ["inicio", "evolucao", "estados", "municipios", "modelos", "validacao", "dados", "faq"];
   // a aba Validação só existe no painel interno, que traz as tabelas da ABVE
@@ -324,7 +324,7 @@
     ]);
     const ms = d3.range(0, N);
     areaEmpilhada(document.getElementById("inicio-grafico"), ms, serie, ELETRIFICADAS.filter((c) => d3.max(serie[c]) > 0), false);
-    document.getElementById("inicio-comp-sub").textContent = `Por tipo de veículo, ${rotMes(MESES[ULTIMO])}, UFs informadas`;
+    document.getElementById("inicio-comp-sub").textContent = `Por tipo de veículo, ${rotMes(MESES[ULTIMO])} · só veículos com UF informada na base da SENATRAN`;
     const linhas = TP.map((t, i) => ({ nome: NOME_TP[t], partes: tipoXclasse[i] }))
       .filter((l) => soma(ORDEM_CL.map((c) => l.partes[c])) > 0)
       .sort((a, b) => soma(ORDEM_CL.map((c) => b.partes[c])) - soma(ORDEM_CL.map((c) => a.partes[c])));
@@ -718,6 +718,7 @@
   // ---------- dúvidas ----------
   const CONTATO = "demob@mme.gov.br";
   document.getElementById("faq-lista").href = `${D.meta.repositorio}/issues`;
+  document.getElementById("link-regras").href = `${D.meta.repositorio}/tree/main/src/eletromobilidade/dados`;
   document.getElementById("duvida-texto").addEventListener("input", () => { document.getElementById("duvida-aviso").hidden = true; });
   document.querySelector("#duvida-form .envio").addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-via]");
