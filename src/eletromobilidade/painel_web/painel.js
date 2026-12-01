@@ -304,27 +304,43 @@
   // ---------- Início ----------
   function desenharInicio() {
     const salvo = { ufs: S.ufs, tipos: S.tipos, classes: S.classes, semUF: S.semUF };
-    Object.assign(S, { ufs: new Set(), tipos: new Set(TP.map((_, i) => i)), classes: new Set([...ELETRIFICADAS, IDX_CL.hibrido_leve]), semUF: false });
+    Object.assign(S, { ufs: new Set(), tipos: new Set(TP.map((_, i) => i)), classes: new Set([...ELETRIFICADAS, IDX_CL.hibrido_leve]), semUF: true });
+    // o início mostra a frota inteira, com o grupo sem UF; só a taxa por habitante fica nas UFs
     const serie = seriePorClasse();
+    const serieUf = seriePorClasse((u) => u !== SU);
     const tipoXclasse = TP.map(() => new Float64Array(CL.length));
     const s = D.serie;
-    for (let i = 0; i < s.v.length; i++) if (s.m[i] === ULTIMO && s.u[i] !== SU) tipoXclasse[s.t[i]][s.c[i]] += s.v[i];
+    // pesados = ônibus + caminhões eletrificados, agora e 12 meses antes (frota inteira, com o grupo sem UF)
+    const ePesado = new Set(["onibus", "caminhao"].map((t) => TP.indexOf(t)).filter((i) => i >= 0));
+    const eEletr = new Set(ELETRIFICADAS);
+    let pesados = 0, pesados12 = 0;
+    for (let i = 0; i < s.v.length; i++) {
+      if (s.m[i] === ULTIMO) tipoXclasse[s.t[i]][s.c[i]] += s.v[i];
+      if (ePesado.has(s.t[i]) && eEletr.has(s.c[i])) {
+        if (s.m[i] === ULTIMO) pesados += s.v[i];
+        else if (s.m[i] === ULTIMO - 12) pesados12 += s.v[i];
+      }
+    }
     const { total, pop } = frotaEPop(ULTIMO);
     Object.assign(S, salvo);
 
     const eletr = (m) => soma(ELETRIFICADAS.map((c) => serie[c][m]));
     const agora = eletr(ULTIMO), ha12 = ULTIMO >= 12 ? eletr(ULTIMO - 12) : null;
-    const bev = serie[IDX_CL.eletrico][ULTIMO];
+    const mesAnt = ULTIMO >= 1 ? eletr(ULTIMO - 1) : null;
+    const fDelta = (x) => (x > 0 ? "+" : "") + fInt(x);
+    const agoraUf = soma(ELETRIFICADAS.map((c) => serieUf[c][ULTIMO]));
     cartoes(document.getElementById("inicio-cartoes"), [
       { rotulo: `Frota eletrificada, ${rotMes(MESES[ULTIMO])}`, valor: fInt(agora), det: ha12 ? `<span class="sobe">${fVar(agora / ha12 - 1)}</span> em 12 meses` : "" },
       { rotulo: "Participação na frota total", valor: fPct(agora / total), det: `de ${fCurto(total)} veículos registrados` },
-      { rotulo: "Elétricos (BEV)", valor: fInt(bev), det: `${fPct(bev / agora)} da frota eletrificada` },
-      { rotulo: "Por mil habitantes", valor: pop ? f2((agora / pop) * 1000) : "—", det: "veículos eletrificados" },
-      { rotulo: "Híbridos leves (MHEV)", valor: fInt(serie[IDX_CL.hibrido_leve][ULTIMO]), det: "fora da frota eletrificada" },
+      { rotulo: "Crescimento em 12 meses", valor: ha12 != null ? fDelta(agora - ha12) : "—",
+        det: mesAnt != null ? `${fDelta(agora - mesAnt)} no último mês` : "veículos eletrificados" },
+      { rotulo: "Por mil habitantes", valor: pop ? f2((agoraUf / pop) * 1000) : "—", det: "veículos eletrificados" },
+      { rotulo: "Ônibus e caminhões", valor: fInt(pesados),
+        det: ha12 != null && pesados12 ? `eletrificados, <span class="sobe">${fVar(pesados / pesados12 - 1)}</span> em 12 meses` : "eletrificados" },
     ]);
     const ms = d3.range(0, N);
     areaEmpilhada(document.getElementById("inicio-grafico"), ms, serie, ELETRIFICADAS.filter((c) => d3.max(serie[c]) > 0), false);
-    document.getElementById("inicio-comp-sub").textContent = `Por tipo de veículo, ${rotMes(MESES[ULTIMO])} · só veículos com UF informada na base da SENATRAN`;
+    document.getElementById("inicio-comp-sub").textContent = `Por tipo de veículo, ${rotMes(MESES[ULTIMO])}`;
     const linhas = TP.map((t, i) => ({ nome: NOME_TP[t], partes: tipoXclasse[i] }))
       .filter((l) => soma(ORDEM_CL.map((c) => l.partes[c])) > 0)
       .sort((a, b) => soma(ORDEM_CL.map((c) => b.partes[c])) - soma(ORDEM_CL.map((c) => a.partes[c])));
