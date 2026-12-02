@@ -40,7 +40,7 @@
   // ---------- estado ----------
   const PADRAO = () => ({ de: 0, ate: ULTIMO, ufs: new Set(), tipos: new Set(TP.map((_, i) => i)),
     classes: new Set(ELETRIFICADAS), semUF: false });
-  const S = Object.assign(PADRAO(), { aba: "inicio", modoEvo: "pct", metricaUF: "abs", metricaMun: "hab", limiteMun: 50, limiteMod: 50,
+  const S = Object.assign(PADRAO(), { aba: "inicio", modoEvo: "pct", modoEnergia: "abs", metricaUF: "abs", metricaMun: "hab", limiteMun: 50, limiteMod: 50,
     buscaMun: "", buscaMod: "", ordMun: ["v", -1], ordMod: ["v", -1], tabelaEvo: false });
   const ABAS = ["inicio", "evolucao", "estados", "municipios", "modelos", "validacao", "dados", "faq"];
   // a aba Validação só existe no painel interno, que traz as tabelas da ABVE
@@ -310,17 +310,7 @@
     const serieUf = seriePorClasse((u) => u !== SU);
     const tipoXclasse = TP.map(() => new Float64Array(CL.length));
     const s = D.serie;
-    // pesados = ônibus + caminhões eletrificados, agora e 12 meses antes (frota inteira, com o grupo sem UF)
-    const ePesado = new Set(["onibus", "caminhao"].map((t) => TP.indexOf(t)).filter((i) => i >= 0));
-    const eEletr = new Set(ELETRIFICADAS);
-    let pesados = 0, pesados12 = 0;
-    for (let i = 0; i < s.v.length; i++) {
-      if (s.m[i] === ULTIMO) tipoXclasse[s.t[i]][s.c[i]] += s.v[i];
-      if (ePesado.has(s.t[i]) && eEletr.has(s.c[i])) {
-        if (s.m[i] === ULTIMO) pesados += s.v[i];
-        else if (s.m[i] === ULTIMO - 12) pesados12 += s.v[i];
-      }
-    }
+    for (let i = 0; i < s.v.length; i++) if (s.m[i] === ULTIMO) tipoXclasse[s.t[i]][s.c[i]] += s.v[i];
     const { total, pop } = frotaEPop(ULTIMO);
     Object.assign(S, salvo);
 
@@ -329,17 +319,17 @@
     const mesAnt = ULTIMO >= 1 ? eletr(ULTIMO - 1) : null;
     const fDelta = (x) => (x > 0 ? "+" : "") + fInt(x);
     const agoraUf = soma(ELETRIFICADAS.map((c) => serieUf[c][ULTIMO]));
+    const E = D.energia, uE = E.ano.length - 1;
     cartoes(document.getElementById("inicio-cartoes"), [
       { rotulo: `Frota eletrificada, ${rotMes(MESES[ULTIMO])}`, valor: fInt(agora), det: ha12 ? `<span class="sobe">${fVar(agora / ha12 - 1)}</span> em 12 meses` : "" },
       { rotulo: "Participação na frota total", valor: fPct(agora / total), det: `de ${fCurto(total)} veículos registrados` },
       { rotulo: "Crescimento em 12 meses", valor: ha12 != null ? fDelta(agora - ha12) : "—",
         det: mesAnt != null ? `${fDelta(agora - mesAnt)} no último mês` : "veículos eletrificados" },
       { rotulo: "Por mil habitantes", valor: pop ? f2((agoraUf / pop) * 1000) : "—", det: "veículos eletrificados" },
-      { rotulo: "Ônibus e caminhões", valor: fInt(pesados),
-        det: ha12 != null && pesados12 ? `eletrificados, <span class="sobe">${fVar(pesados / pesados12 - 1)}</span> em 12 meses` : "eletrificados" },
+      { rotulo: `Eletricidade, todos os modos, ${E.ano[uE]}`, valor: f1(E.eletricidade[uE]),
+        det: `mil tep nos transportes, ${fVar(E.eletricidade[uE] / E.eletricidade[uE - 1] - 1)} em relação a ${E.ano[uE - 1]}` },
     ]);
-    const ms = d3.range(0, N);
-    areaEmpilhada(document.getElementById("inicio-grafico"), ms, serie, ELETRIFICADAS.filter((c) => d3.max(serie[c]) > 0), false);
+    desenharEnergia();
     document.getElementById("inicio-comp-sub").textContent = `Por tipo de veículo, ${rotMes(MESES[ULTIMO])}`;
     const linhas = TP.map((t, i) => ({ nome: NOME_TP[t], partes: tipoXclasse[i] }))
       .filter((l) => soma(ORDEM_CL.map((c) => l.partes[c])) > 0)
@@ -348,6 +338,79 @@
     el.innerHTML = '<div class="legenda" id="inicio-leg"></div><div id="inicio-barras"></div>';
     legenda(document.getElementById("inicio-leg"), ORDEM_CL);
     barras(document.getElementById("inicio-barras"), linhas, ORDEM_CL, fCurto);
+  }
+
+  // ---------- Início: energia nos transportes (BEN) ----------
+  // duas linhas com marcadores, cada uma no seu eixo a partir de zero: [esquerda, direita]; rótulo só nos três
+  // últimos anos, porque os primeiros ficam colados no zero (a dica e a tabela trazem todos);
+  // série: { nome, eixo, v, cor, fmt, fmtRotulo, fmtEixo, folga: espaço acima do máximo, quadrado }
+  function linhasDoisEixos(el, anos, series, rotulo, dicaExtra) {
+    el.innerHTML = "";
+    const w = el.clientWidth, h = el.clientHeight, m = { t: 40, r: 58, b: 28, l: 58 };
+    const x = d3.scalePoint().domain(anos).range([m.l, w - m.r]).padding(0.35);
+    const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("role", "img").attr("aria-label", rotulo);
+    svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8));
+    const guia = svg.append("line").attr("y1", m.t).attr("y2", h - m.b).style("stroke", "var(--tinta-2)").style("opacity", 0);
+    const desenhadas = series.map((s, k) => {
+      const y = d3.scaleLinear().domain([0, d3.max(s.v) * s.folga]).range([h - m.b, m.t]);
+      const eixo = (k ? d3.axisRight(y) : d3.axisLeft(y).tickSize(-(w - m.l - m.r))).ticks(5).tickFormat(s.fmtEixo);
+      svg.append("g").attr("class", "eixo").attr("transform", `translate(${k ? w - m.r : m.l},0)`).call(k ? eixo.tickSize(0).tickPadding(6) : eixo)
+        .call((g) => g.select(".domain").remove());
+      svg.append("text").attr("x", k ? w - 4 : 4).attr("y", 14).attr("text-anchor", k ? "end" : "start")
+        .style("fill", "var(--tinta-2)").style("font-size", "11px").text(s.eixo);
+      return { ...s, pontos: anos.map((a, i) => (s.v[i] == null ? null : [x(a), y(s.v[i])])) };
+    });
+    desenhadas.forEach((s) => {
+      svg.append("path").attr("d", d3.line().defined(Boolean)(s.pontos)).style("fill", "none").style("stroke", s.cor).style("stroke-width", 2);
+    });
+    desenhadas.forEach((s) => {
+      const vivos = s.pontos.map((p, i) => ({ p, i })).filter((d) => d.p);
+      svg.append("g").selectAll("path").data(vivos).join("path").attr("transform", (d) => `translate(${d.p})`)
+        .attr("d", d3.symbol(s.quadrado ? d3.symbolSquare : d3.symbolCircle, 80)).style("fill", s.cor).style("stroke", "var(--superficie)").style("stroke-width", 2);
+      svg.append("g").attr("class", "rotulos").selectAll("text").data(vivos.slice(-3)).join("text").attr("x", (d) => d.p[0] - (s.quadrado ? 0 : 8)).attr("y", (d) => d.p[1] + (s.quadrado ? 22 : -8))
+        .attr("text-anchor", s.quadrado ? "middle" : "end").style("fill", "var(--tinta)").style("font-size", "12px").style("font-weight", 600)
+        .style("paint-order", "stroke").style("stroke", "var(--superficie)").style("stroke-width", 4).style("stroke-linejoin", "round").text((d) => (s.fmtRotulo || s.fmt)(s.v[d.i]));
+    });
+    svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t - m.b).style("fill", "transparent")
+      .on("pointermove", (ev) => {
+        const i = d3.minIndex(anos, (a) => Math.abs(x(a) - d3.pointer(ev)[0]));
+        guia.attr("x1", x(anos[i])).attr("x2", x(anos[i])).style("opacity", 1);
+        mostrarDica(ev, `<b>${anos[i]}</b>` + desenhadas.map((s) => `<div class="l"><span class="amostra" style="background:${s.cor}"></span><span>${s.nome}</span><span class="v">${s.v[i] == null ? "—" : s.fmt(s.v[i])}</span></div>`).join("")
+          + dicaExtra(i).map(([nome, v]) => `<div class="l"><span>${nome}</span><span class="v">${v}</span></div>`).join(""));
+      })
+      .on("pointerleave", () => { guia.style("opacity", 0); esconderDica(); });
+  }
+  // carros que se abastecem na rede: leves BEV e PHEV em dezembro do ano, sem o grupo sem UF
+  function carrosPlugin(anos) {
+    const t = TP.indexOf("leve"), cls = [IDX_CL.eletrico, IDX_CL.hibrido_plug_in];
+    const porMes = new Map(anos.map((a) => [MESES.indexOf(`${a}-12`), 0]));
+    const s = D.serie;
+    for (let i = 0; i < s.v.length; i++) {
+      if (s.t[i] === t && s.u[i] !== SU && cls.includes(s.c[i]) && porMes.has(s.m[i])) porMes.set(s.m[i], porMes.get(s.m[i]) + s.v[i]);
+    }
+    return anos.map((a) => { const m = MESES.indexOf(`${a}-12`); return m < 0 ? null : porMes.get(m); });
+  }
+  function desenharEnergia() {
+    const E = D.energia, anos = E.ano, p2 = L.format(".2%");
+    const pct = S.modoEnergia === "pct", grafico = document.getElementById("energia-grafico"), p3 = L.format(".3%");
+    const carros = carrosPlugin(anos);
+    // frota registrada de todos os tipos, nas mesmas UFs e no mesmo mês dos carros
+    const pctCarros = anos.map((a, i) => (carros[i] == null ? null : carros[i] / frotaEPop(MESES.indexOf(`${a}-12`), (x) => x !== SU).total));
+    const pctRod = anos.map((_, i) => E.eletricidade_rodoviario[i] / E.consumo_rodoviario[i]);
+    const titulo = document.getElementById("energia-titulo").textContent;
+    document.getElementById("energia-sub").textContent = pct
+      ? "Brasil, % da energia do modo rodoviário e % da frota total registrada" : "Brasil, mil tep por ano e veículos em dezembro";
+    const series = [
+      { nome: pct ? "Eletricidade rodoviária (% da energia rodoviária)" : "Eletricidade rodoviária (mil tep)", eixo: pct ? "Eletricidade (%)" : "Eletricidade (mil tep)",
+        v: pct ? pctRod : E.eletricidade_rodoviario, cor: "var(--e-eletricidade)", fmt: pct ? p3 : f1, fmtEixo: pct ? p2 : fInt, folga: 1.12 },
+      { nome: pct ? "Carros elétricos e plug-in (% da frota total)" : "Carros elétricos e plug-in", eixo: pct ? "Carros (% da frota)" : "Carros (mil)",
+        v: pct ? pctCarros : carros, cor: "var(--e-carros)", fmt: pct ? p3 : (v) => f1(v / 1000) + " mil", fmtRotulo: pct ? p3 : (v) => f1(v / 1000),
+        fmtEixo: pct ? p2 : (v) => fInt(v / 1000), folga: 1.6, quadrado: true },
+    ];
+    document.getElementById("energia-legenda").innerHTML = series.map((x, k) => `<span><i class="amostra" style="background:${x.cor}"></i>${x.nome}, eixo ${k ? "direito" : "esquerdo"}</span>`).join("");
+    linhasDoisEixos(grafico, anos, series, `${titulo}, por ano`, (i) => (pct
+      ? [["Energia rodoviária (mil tep)", fInt(E.consumo_rodoviario[i])]] : []));
+    document.getElementById("energia-fonte").href = E.fonte;
   }
 
   // ---------- Evolução ----------
@@ -761,6 +824,7 @@
   document.getElementById("gerado").textContent = `Atualizado em ${D.meta.gerado.split("-").reverse().join("/")}`;
   montarFiltros();
   segmentado("evo-modo", "modoEvo", desenharEvolucao);
+  segmentado("energia-modo", "modoEnergia", desenharEnergia);
   segmentado("uf-metrica", "metricaUF", desenharEstados);
   segmentado("mun-metrica", "metricaMun", desenharMunicipios);
   document.getElementById("mun-voltar").addEventListener("click", () => {

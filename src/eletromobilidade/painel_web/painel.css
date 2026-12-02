@@ -22,6 +22,8 @@
   --s-hibrido: #168821;
   --s-hibrido_leve: #e8a800;
   --s-celula_combustivel: #8e4bb3;
+  --e-eletricidade: #1351b4;
+  --e-carros: #d28e05;
   --seq-0: #dbe8fb;
   --seq-1: #071d41;
   --zero: #e7eaf0;
@@ -52,7 +54,7 @@
     --s-hibrido_plug_in: #45c6ea;
     --s-hibrido: #3fb24a;
     --s-hibrido_leve: #f0b72c;
-    --s-celula_combustivel: #b27ad3;
+    --s-celula_combustivel: #b27ad3; --e-eletricidade: #4c8df5; --e-carros: #d28e05;
     --seq-0: #1c2c4d;
     --seq-1: #9cc3ff;
     --zero: #1b2640;
@@ -80,7 +82,7 @@
   --s-hibrido_plug_in: #45c6ea;
   --s-hibrido: #3fb24a;
   --s-hibrido_leve: #f0b72c;
-  --s-celula_combustivel: #b27ad3;
+  --s-celula_combustivel: #b27ad3; --e-eletricidade: #4c8df5; --e-carros: #d28e05;
   --seq-0: #1c2c4d;
   --seq-1: #9cc3ff;
   --zero: #1b2640;

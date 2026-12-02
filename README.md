@@ -15,11 +15,12 @@ e tecnologia.
 | SENATRAN, frota por UF, município, **marca/modelo** e ano de fabricação (`I_`, [CKAN](https://dados.transportes.gov.br/dataset/12686da0-3d71-4499-b432-d270f785c907)) | Texto "Marca Modelo", sem combustível | Base por modelo: tecnologia inferida do nome; a série mensal, jun/2020 a set/2026 |
 | IBGE, [API de localidades](https://servicodados.ibge.gov.br/api/docs/localidades) | Código e nome oficial dos 5.571 municípios | Identidade do município |
 | IBGE, Estimativas de População ([SIDRA 6579](https://sidra.ibge.gov.br/tabela/6579)) | População de 1º de julho, por município | Eletrificados por mil habitantes |
+| EPE, Balanço Energético Nacional ([séries históricas](https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/BEN-Series-Historicas-Completas)) | Consumo final de energia dos transportes e a eletricidade nele, por ano, desde 2020 | Aba Início do painel; não entra na base de frota |
 | Inmetro, PBE Veicular (PDF do ciclo) | Propulsão declarada pelo fabricante, versão por versão | Auditoria da classificação por modelo e tipo de veículo leve |
 | ABVE, [BI Frotas](https://abve.org.br/bi-frotas/) | Emplacamentos de eletrificados leves por mês, UF, modelo e tecnologia, pela API pública do painel | Validação externa da base por modelo, por ano, UF, marca e modelo. Só a comparação é publicada |
 
-Os arquivos da SENATRAN não vão para o repositório; as tabelas do IBGE e do
-Inmetro entram como instantâneos versionados em
+Os arquivos da SENATRAN não vão para o repositório; as tabelas do IBGE, da
+EPE e do Inmetro entram como instantâneos versionados em
 [`src/eletromobilidade/dados/`](src/eletromobilidade/dados/README.md).
 
 ## Arquitetura

@@ -13,6 +13,7 @@ Exemplos::
     eletromobilidade pbev tabela-pbev-2026.pdf --ciclo 2026
     eletromobilidade municipios
     eletromobilidade populacao
+    eletromobilidade balanco
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import abve, coleta, pipeline
+from .balanco import baixar_balanco, gravar_balanco
 from .base_modelo import CLASSES_DETALHE, processar_arquivos_modelo
 from .classificacao import carregar_tabela
 from .conciliacao import conciliar_bases
@@ -176,6 +178,10 @@ def _populacao(args) -> None:
     print(gravar_populacao(baixar_estimativas(), args.saida))
 
 
+def _balanco(args) -> None:
+    print(gravar_balanco(baixar_balanco(), args.saida))
+
+
 def _publicar(args) -> None:
     for caminho in publicar(args.entrada, args.saida):
         print(caminho)
@@ -254,6 +260,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("populacao", help="baixa as estimativas de população do IBGE para dados/populacao.csv")
     p.add_argument("--saida", type=Path, help="CSV de destino (padrão: o instantâneo do pacote)")
     p.set_defaults(func=_populacao)
+
+    p = sub.add_parser("balanco", help="baixa do BEN (EPE) a energia nos transportes para dados/ben_transportes.csv")
+    p.add_argument("--saida", type=Path, help="CSV de destino (padrão: o instantâneo do pacote)")
+    p.set_defaults(func=_balanco)
 
     p = sub.add_parser("publicar", help="copia painéis, conciliação e auditorias para resultados/ (versionado)")
     p.add_argument("--entrada", type=Path, default=PROCESSED)

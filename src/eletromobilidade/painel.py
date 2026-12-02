@@ -9,6 +9,7 @@ Recortes embutidos (a página tem de abrir rápido):
 * série mensal por UF (com o grupo sem UF à parte), tipo de veículo e classe;
 * frota total e população por UF e mês, para participação e taxa por habitante;
 * município e modelo só no último mês;
+* a energia nos transportes, do BEN, por ano (``dados/ben_transportes.csv``, do próprio pacote);
 * a validação contra a ABVE e a lista dos arquivos da SENATRAN usados em cada mês.
 
 Os links dos arquivos originais vêm do portal de dados abertos e do gov.br
@@ -32,6 +33,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import coleta
+from .balanco import URL_PAGINA as URL_BEN, carregar_balanco
 from .publicacao import PUBLICADAS
 
 log = logging.getLogger(__name__)
@@ -163,6 +165,7 @@ def dados_painel(resultados: str | Path, fontes: list[dict] | None = None,
             "t": _indice(modelos["tipo"], TIPOS), "c": _indice(modelos["classe"], CLASSES),
             "v": modelos["qtd_veiculos"].astype("int64").tolist(),
         },
+        "energia": {"fonte": URL_BEN, **carregar_balanco().to_dict(orient="list")},
         "abve": validacao_abve(validacao) if validacao else {},
         "fontes": fontes or [],
         "arquivos": arquivos_publicados(resultados),

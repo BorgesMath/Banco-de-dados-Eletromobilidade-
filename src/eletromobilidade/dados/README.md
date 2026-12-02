@@ -13,6 +13,7 @@ rode `processar` e `publicar` de novo.
 | `pbev.csv` | Instantâneo da tabela PBE Veicular do Inmetro | [PBE Veicular](#pbe-veicular-inmetro) |
 | `municipios.csv`, `municipios_grafias.csv` | Municípios do IBGE e as grafias da SENATRAN que não casam sozinhas | [Município](#município) |
 | `populacao.csv` | Estimativas de população do IBGE | [População](#população) |
+| `ben_transportes.csv` | Energia nos transportes, do BEN (EPE), em mil tep | [Energia nos transportes](#energia-nos-transportes) |
 
 Os CSVs de regra usam `;` como separador e têm uma coluna `nota`, que não pode
 conter `;`. A carga falha com a linha indicada quando isso acontece.
@@ -256,6 +257,15 @@ carga: código inexistente, de outra UF, ou grafia que já casa sozinha são err
 
 O nome oficial, com acento, está em `municipios_dimensao` (`municipio_ibge`), com
 todas as grafias que o município teve na série (`grafias_senatran`).
+
+## Energia nos transportes
+
+`ben_transportes.csv` traz, por ano desde 2020, o consumo final de energia dos
+transportes, o do modo rodoviário e a eletricidade, no total, no rodoviário e no
+ferroviário, em mil tep (tabelas 3.6.a, 3.6.1.a e 3.6.2.a do Capítulo 3 do BEN). Só alimenta a aba
+Início do painel. Regerar com `eletromobilidade balanco` quando a EPE
+publicar o BEN do ano; a leitura falha se a eletricidade não fechar com a soma dos
+dois modos.
 
 ## População
 

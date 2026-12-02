@@ -20,6 +20,7 @@ tabelas de referência que o pacote lê estão em [`dados/`](dados/README.md).
 | `inmetro.py` | Extração e junção da tabela PBE Veicular |
 | `municipios.py` | Código IBGE do município e dimensão de município |
 | `populacao.py` | Estimativas de população do IBGE por município e mês |
+| `balanco.py` | Energia nos transportes, do Balanço Energético Nacional (EPE) |
 | `conciliacao.py` | Comparação entre as duas bases |
 | `abve.py` | Cliente da API pública do BI Frotas da ABVE: vendas por período, UF, modelo e tecnologia |
 | `validacao.py` | Base por modelo contra a ABVE (tecnologia, UF, marca, modelo), contra o PBE e o grupo sem UF |
@@ -61,6 +62,9 @@ eletromobilidade municipios
 
 # atualizar as estimativas de população (uma vez por ano, quando o IBGE publica, em agosto)
 eletromobilidade populacao
+
+# atualizar a energia nos transportes (uma vez por ano, quando a EPE publica o BEN)
+eletromobilidade balanco
 ```
 
 Opções de `processar`: `--desde` (padrão `2020-01`; `--desde ''` usa todos os

@@ -63,6 +63,13 @@ def test_frota_total_do_grupo_sem_uf_fecha_o_brasil(dados):
     assert soma.tolist() == brasil["frota_total"].tolist()
 
 
+def test_energia_vem_do_ben_versionado(dados):
+    e = dados["energia"]
+    assert e["ano"][0] == 2020 and e["fonte"].startswith("https://www.epe.gov.br/")
+    assert all(len(e[c]) == len(e["ano"]) for c in ("consumo_total", "consumo_rodoviario", "eletricidade", "eletricidade_rodoviario",
+                                                    "eletricidade_ferroviario"))
+
+
 def test_html_embute_tudo_e_nao_fecha_o_script_antes_da_hora():
     dados = {"meta": {"texto": "</script><b>"}, "serie": {}}
     html = montar_html(dados)

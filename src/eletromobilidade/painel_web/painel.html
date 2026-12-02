@@ -42,8 +42,19 @@
       <div class="cartoes" id="inicio-cartoes"></div>
       <div class="grade-2">
         <article class="painel largo">
-          <header class="painel-cab"><h2>Frota eletrificada por tecnologia</h2><p>Brasil, todos os tipos de veículo</p></header>
-          <div class="grafico" id="inicio-grafico"></div>
+          <header class="painel-cab linha">
+            <div><h2 id="energia-titulo">Eletricidade no transporte rodoviário e carros elétricos e plug-in</h2><p id="energia-sub"></p></div>
+            <div class="segmentado" id="energia-modo" role="radiogroup" aria-label="Unidade">
+              <button data-v="abs" aria-pressed="true">Mil tep</button>
+              <button data-v="pct" aria-pressed="false">% do total</button>
+            </div>
+          </header>
+          <div class="legenda" id="energia-legenda"></div>
+          <div class="grafico alto" id="energia-grafico"></div>
+          <div class="notas">
+            <p><b>Carros:</b> leves BEV e PHEV registrados em dezembro, nas UFs informadas; em %, sobre toda a frota registrada. <b>Eletricidade:</b> estimada pela EPE a partir dos licenciamentos de BEV e PHEV; em %, sobre a energia do modo rodoviário.</p>
+            <p>Fonte da energia: <a id="energia-fonte" href="#" target="_blank" rel="noopener">Balanço Energético Nacional (EPE)</a>, Capítulo 3, tabelas 3.6.a e 3.6.1.a.</p>
+          </div>
         </article>
         <article class="painel">
           <header class="painel-cab"><h2>Composição no último mês</h2><p id="inicio-comp-sub"></p></header>
