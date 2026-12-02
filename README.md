@@ -219,3 +219,22 @@ pytest
 ```
 
 Todos os comandos e opções: [`src/eletromobilidade/README.md`](src/eletromobilidade/README.md).
+
+## Licença
+
+Titulares: Matheus Borges Sampaio e Departamento de Eletromobilidade (DEMOB), Ministério de
+Minas e Energia.
+
+| O que | Licença |
+|---|---|
+| Código (`src/`, `tests/`, `.github/`), salvo o que está na linha de baixo e os componentes de terceiros | [MIT](LICENSE) |
+| Tabelas tratadas (`resultados/`), regras de classificação (`src/eletromobilidade/dados/`), gráficos e textos do painel e documentação | [CC BY 4.0](LICENSE-DADOS) |
+
+**Como citar:** Matheus Borges Sampaio e DEMOB/MME. *Painel da Eletromobilidade*. Ano.
+Disponível em: <https://borgesmath.github.io/Banco-de-dados-Eletromobilidade-/>.
+Licença CC BY 4.0. Indique se houve alteração.
+
+As licenças não alcançam o que pertence a terceiros: a marca do Governo do Brasil e
+do Ministério de Minas e Energia; os dados de origem da SENATRAN, do IBGE, do
+Inmetro, da EPE e da ABVE, que seguem os termos de cada fonte; D3 e TopoJSON Client
+(ISC, Copyright Mike Bostock); e a fonte Rawline (SIL OFL).

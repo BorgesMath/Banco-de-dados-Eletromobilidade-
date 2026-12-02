@@ -797,6 +797,8 @@
   // ---------- dúvidas ----------
   const CONTATO = "demob@mme.gov.br";
   document.getElementById("faq-lista").href = `${D.meta.repositorio}/issues`;
+  document.querySelectorAll(".link-licenca").forEach((a) => { a.href = `${D.meta.repositorio}/blob/main/LICENSE`; });
+  document.getElementById("citar-ano").textContent = D.meta.gerado.slice(0, 4);
   document.getElementById("link-regras").href = `${D.meta.repositorio}/tree/main/src/eletromobilidade/dados`;
   document.getElementById("duvida-texto").addEventListener("input", () => { document.getElementById("duvida-aviso").hidden = true; });
   document.querySelector("#duvida-form .envio").addEventListener("click", (ev) => {
