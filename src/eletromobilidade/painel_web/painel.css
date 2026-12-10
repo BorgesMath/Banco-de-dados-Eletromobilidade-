@@ -303,8 +303,8 @@ tr:hover td { background: var(--lavagem); }
 }
 
 /* mapas geográficos */
-.mapa.geo { height: 540px; position: relative; }
-.mapa.geo svg { height: 100%; cursor: grab; }
+.mapa.geo { height: 540px; position: relative; overflow: hidden; }
+.mapa.geo svg { height: 100%; overflow: hidden; cursor: grab; }
 .mapa.geo svg:active { cursor: grabbing; }
 .mapa .mun { stroke: var(--superficie); stroke-width: 0.15; vector-effect: non-scaling-stroke; }
 .mapa .mun:hover, .mapa .uf:hover { stroke: var(--tinta); stroke-width: 1.5; }

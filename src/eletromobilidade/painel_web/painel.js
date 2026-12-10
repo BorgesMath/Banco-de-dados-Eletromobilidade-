@@ -486,9 +486,11 @@
     if (semDado) linhas.push(`<div><i style="background:var(--grade)"></i>${semDado}</div>`);
     el.innerHTML = linhas.join("");
   }
-  // zoom com arraste, Ctrl + roda e botões; o estado do zoom sobrevive à troca de cores
-  function comZoom(el, svg, g) {
-    const zoom = d3.zoom().scaleExtent([1, 16]).filter((ev) => (ev.type === "wheel" ? ev.ctrlKey : !ev.button))
+  // zoom com arraste, Ctrl + roda e botões; o estado do zoom sobrevive à troca de cores.
+  // translateExtent prende o arraste ao quadro: o mapa não sai pelas bordas.
+  function comZoom(el, svg, g, w, h) {
+    const zoom = d3.zoom().scaleExtent([1, 16]).extent([[0, 0], [w, h]]).translateExtent([[0, 0], [w, h]])
+      .filter((ev) => (ev.type === "wheel" ? ev.ctrlKey : !ev.button))
       .on("zoom", (ev) => g.attr("transform", ev.transform));
     svg.call(zoom).on("dblclick.zoom", null);
     const bts = document.createElement("div");
@@ -521,7 +523,7 @@
       g.selectAll("path").data(GEO.estados).join("path").attr("class", "uf").attr("d", caminho);
       g.selectAll("text").data(GEO.estados.filter((f) => UFS[f.u][0] !== "DF")).join("text").attr("class", "rotulo-uf")
         .attr("transform", (f) => `translate(${caminho.centroid(f)})`).attr("dy", "0.35em").text((f) => UFS[f.u][0]);
-      comZoom(el, svg, g);
+      comZoom(el, svg, g, w, h);
     }
     const svg = d3.select(el).select("svg");
     svg.selectAll("path.uf").classed("sel", (f) => S.ufs.has(f.u))
@@ -579,7 +581,7 @@
       const g = svg.append("g");
       g.append("g").selectAll("path").data(mun).join("path").attr("class", "mun").attr("d", caminho);
       g.append("g").selectAll("path").data(est).join("path").attr("class", "fronteira").attr("d", caminho);
-      comZoom(el, svg, g);
+      comZoom(el, svg, g, w, h);
     }
     d3.select(el).selectAll("path.mun")
       .style("fill", (f) => { const v = f.i == null ? 0 : valores[f.i]; return v == null ? "var(--grade)" : v > 0 ? escala(v) : "var(--zero)"; })
