@@ -100,29 +100,6 @@ def _pct(valor, sinal: bool = True) -> str:
     return f"{valor:{'+' if sinal else ''}.1%}".replace(".", ",").replace("-", "−")
 
 
-_ROTULOS = {"eletrificada": "Eletrificados", "eletrico": "Elétricos", "hibrido_plug_in": "Plug-in",
-            "hibrido": "Híbridos", "hibrido_leve": "Híbridos leves (fora da frota eletrificada)"}
-
-
-def _tabela_validacao(t: pd.DataFrame, vendas: str = "vendas_abve", razao: str = "razao") -> list[str]:
-    """Tabela do LEIAME: período x classe, com crescimento da frota / vendas (diferença)."""
-    linhas = ["| Período | " + " | ".join(_ROTULOS.values()) + " |", "|---|" + "---:|" * len(_ROTULOS)]
-    grupos = sorted(t.groupby(["inicio", "fim", "periodo", "fonte_vendas"]),
-                    key=lambda g: (g[0][3] == "acumulado", g[0][0]))
-    for periodo, p in grupos:
-        por_classe = p.set_index("classe")
-        celulas = []
-        for classe in _ROTULOS:
-            if classe in por_classe.index and por_classe.loc[classe, vendas] > 0:
-                r = por_classe.loc[classe]
-                celulas.append(f"{_n(r['crescimento_frota'])} / {_n(r[vendas])} ({_pct(r[razao] - 1)})")
-            else:
-                celulas.append("—")
-        rotulo = periodo[2] + (" (acumulado)" if periodo[3] == "acumulado" else "")
-        linhas.append(f"| {rotulo} | " + " | ".join(celulas) + " |")
-    return linhas
-
-
 def validacao_leiame(tabelas: dict[str, pd.DataFrame]) -> list[str]:
     """Resumo das validações e qual base usar para cada pergunta."""
     linhas = ["", "## Qual base usar", "",
@@ -133,53 +110,7 @@ def validacao_leiame(tabelas: dict[str, pd.DataFrame]) -> list[str]:
               "campo combustível registra só uma parte dos plug-ins; o resto está como híbrido.",
               "- **Comparar com vendas:** só UFs válidas. O grupo sem UF (`modelo_sem_uf`) entra no Brasil e, "
               "nos eletrificados, é estoque ainda não emplacado."]
-    # A comparação com a ABVE é de uso interno: não entra em resultados/ (ver ``validacao.py``),
-    # e o bloco abaixo só sai quando as tabelas dela são passadas explicitamente.
-    t = tabelas.get("validacao_abve_tecnologia")
-    if t is not None and not t.empty:
-        linhas += _validacao_abve(tabelas, t)
     return linhas + _validacao_pbe(tabelas)
-
-
-def _validacao_abve(tabelas: dict[str, pd.DataFrame], t: pd.DataFrame) -> list[str]:
-    linhas = ["", "## Validação", "",
-               "Contra as vendas da ABVE (crescimento da frota de leves nas UFs válidas x emplacamentos; ver "
-               "`validacao_abve_*`):", ""]
-    linhas += _tabela_validacao(t)
-    linhas.append("")
-    linhas.append("Cada célula: crescimento da frota / vendas da ABVE (diferença).")
-    if "vendas_abve_rotulo_atual" in t:
-        linhas += ["", "A ABVE muda o rótulo de alguns modelos com o tempo e não reescreve o histórico: o Tiggo 7 Pro "
-                   "\"HA\" é HEV Flex até 2024 e MHEV 48V desde 2025. A base dá uma classe só a cada texto, então a "
-                   "mesma conta sai também com todo o histórico no rótulo mais recente de cada modelo (2021 não muda: "
-                   "a série histórica não tem modelo):", ""]
-        linhas += _tabela_validacao(t, "vendas_abve_rotulo_atual", "razao_rotulo_atual")
-        linhas += ["", "**O quanto a comparação depende da ABVE.** As regras da base por modelo seguem o rótulo atual "
-                   "da ABVE onde as vendas e o crescimento da frota do mesmo texto batem. A contagem continua "
-                   "independente: o crescimento de cada texto sai do RENAVAM. O que se tomou da ABVE foi a classe, e "
-                   "o peso disso está quase todo no híbrido leve, em que o nome do modelo não diz que o motor é de "
-                   "48 V: lá, a diferença pequena no rótulo atual é em boa parte construída. Em elétrico, plug-in e "
-                   "híbrido, os textos que mudaram de classe pesam 0,4% das vendas. A validação independente da "
-                   "classe é a do PBE Veicular do Inmetro, abaixo."]
-    m = tabelas.get("validacao_abve_modelo")
-    if m is not None and not m.empty:
-        a = m[(m["fonte_vendas"] == "acumulado") & (m["vendas_abve"] > 0)]
-        casados = a[a["casou"]]
-        eletrificados = casados[casados["classe_abve"].isin(("eletrico", "hibrido_plug_in", "hibrido"))]
-        mesma = eletrificados["mesma_classe"].fillna(False).astype(bool)
-        linhas.append("")
-        linhas.append(f"Modelo a modelo ({a['periodo'].iloc[0]}): {_n(len(casados))} de {_n(len(a))} textos de "
-                      f"modelo da ABVE casam com a base, "
-                      f"{_pct(casados['vendas_abve'].sum() / a['vendas_abve'].sum(), False)} das vendas; nos "
-                      f"eletrificados, "
-                      f"{_pct(eletrificados.loc[mesma, 'vendas_abve'].sum() / eletrificados['vendas_abve'].sum(), False)}"
-                      " das vendas têm a mesma classe nas duas fontes.")
-        if "mesma_classe_atual" in a:
-            atuais = casados[casados["classe_abve_atual"].isin(("eletrico", "hibrido_plug_in", "hibrido"))]
-            igual = atuais["mesma_classe_atual"].fillna(False).astype(bool)
-            linhas[-1] += (f" Pelo rótulo atual de cada modelo, "
-                           f"{_pct(atuais.loc[igual, 'vendas_abve'].sum() / atuais['vendas_abve'].sum(), False)}.")
-    return linhas
 
 
 def _validacao_pbe(tabelas: dict[str, pd.DataFrame]) -> list[str]:
@@ -296,10 +227,6 @@ Auditoria da classificação contra a tabela PBE Veicular do Inmetro
 (propulsão e porte declarados por versão de veículo leve):
 `src/eletromobilidade/dados/pbev.csv`, extraída do PDF do ciclo publicado em
 [Veículos Automotivos (PBE veicular)](https://www.gov.br/inmetro/pt-br/assuntos/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular).
-A base também é conferida contra os emplacamentos de eletrificados leves do
-[BI Frotas da ABVE](https://abve.org.br/bi-frotas/) (`eletromobilidade abve` e
-`validar`). Essa comparação é de uso interno: nem a base da ABVE nem as tabelas da
-comparação são publicadas aqui.
 """
 
 CLASSES = {
@@ -384,33 +311,6 @@ _COLUNAS = {
     "incluido": "Se o mês entrou na série (falso para mês idêntico ao anterior e para mês ausente).",
     "sem_informacao": "frota_sem_informacao / frota_total no mês (fração entre 0 e 1): parte da frota "
                       "sem rótulo de combustível aproveitável, que é o piso de incerteza das participações.",
-    "periodo": "Período de vendas comparado, do primeiro ao último mês (MM/AAAA a MM/AAAA).",
-    "inicio": "Primeiro mês de vendas do período. A frota se compara a partir do mês anterior.",
-    "fim": "Último mês de vendas do período, que é também o instantâneo final da frota.",
-    "fonte_vendas": "'vendas' (base de vendas da ABVE, por modelo e UF), 'serie' (série histórica da ABVE, só "
-                    "Brasil e tecnologia) ou 'acumulado' (todos os períodos somados).",
-    "vendas_abve": "Emplacamentos contados pela ABVE no período.",
-    "crescimento_frota": "Frota da base por modelo no fim do período menos a do mês anterior ao início, nos leves "
-                         "e nas UFs válidas. Compara-se com vendas porque a baixa de eletrificados quase não "
-                         "aparece no RENAVAM.",
-    "diferenca": "crescimento_frota − vendas_abve.",
-    "razao": "crescimento_frota / vendas_abve (nula sem vendas).",
-    "vendas_abve_rotulo_atual": "Vendas da ABVE com todo o histórico no rótulo mais recente de cada modelo. A ABVE "
-                                "muda o rótulo de alguns modelos com o tempo e não reescreve os anos anteriores.",
-    "diferenca_rotulo_atual": "crescimento_frota − vendas_abve_rotulo_atual.",
-    "razao_rotulo_atual": "crescimento_frota / vendas_abve_rotulo_atual (nula sem vendas).",
-    "classe_abve_atual": "Classe do rótulo mais recente da ABVE para o modelo: a de mais vendas no último período em "
-                         "que vendeu.",
-    "mesma_classe_atual": "Se classe_abve_atual e classe_db coincidem. Nulo quando o modelo não casou ou não teve "
-                          "venda.",
-    "modelo_abve": "Texto do modelo como a ABVE grafa: o do RENAVAM sem o prefixo I/ e com espaço no lugar "
-                   "da barra. É a chave da comparação.",
-    "classe_abve": "Classe que a tecnologia da ABVE indica (BEV elétrico, PHEV plug-in, HEV e HEV FLEX híbrido, "
-                   "MHEV híbrido leve); a de mais vendas, se o modelo tiver mais de uma.",
-    "classes_abve": "Todas as classes com que a ABVE vendeu o modelo no período, separadas por barra vertical.",
-    "classe_db": "Classe que a base por modelo dá ao texto (dados/modelos.csv), no último mês.",
-    "mesma_classe": "Se classe_abve e classe_db coincidem. Nulo quando o modelo não casou ou não teve venda.",
-    "casou": "Se o texto da ABVE foi encontrado na base por modelo.",
     "modelos": "Número de modelos distintos.",
     "frota": "Frota da classe no mês.",
     "frota_casada_pbe": "Frota de modelos que casaram com uma linha do PBE Veicular.",

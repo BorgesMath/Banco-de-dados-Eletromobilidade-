@@ -23,7 +23,6 @@
       <button role="tab" data-aba="estados">Estados</button>
       <button role="tab" data-aba="municipios">Municípios</button>
       <button role="tab" data-aba="modelos">Marcas e modelos</button>
-      <button role="tab" data-aba="validacao" class="interna">Validação (interna)</button>
       <button role="tab" data-aba="dados">Dados</button>
       <button role="tab" data-aba="faq">Dúvidas e Contribuições</button>
     </nav>
@@ -158,23 +157,6 @@
       </div>
     </section>
 
-    <section class="aba" id="aba-validacao" role="tabpanel" hidden>
-      <div class="cartoes" id="val-cartoes"></div>
-      <div class="grade-2">
-        <article class="painel">
-          <header class="painel-cab"><h2>Vendas da ABVE × crescimento da frota</h2><p>Carros leves, UFs informadas, por período e tecnologia</p></header>
-          <div class="tabela-wrap" id="val-tabela"></div>
-        </article>
-        <article class="painel">
-          <header class="painel-cab"><h2>Por UF</h2><p id="val-uf-sub"></p></header>
-          <div class="tabela-wrap rolagem" id="val-uf"></div>
-        </article>
-      </div>
-      <article class="painel notas">
-        <p>A ABVE publica <b>emplacamentos</b>; a base mede a <b>frota registrada</b>. Como a baixa de eletrificados quase não aparece no RENAVAM, o crescimento da frota num período deve ficar perto das vendas. A coluna <b>rótulo atual</b> refaz as vendas da ABVE com todo o histórico na classificação mais recente de cada modelo: a ABVE muda o rótulo de alguns modelos (por exemplo, de híbrido para híbrido leve 48 V) sem reescrever os anos anteriores.</p>
-      </article>
-    </section>
-
     <section class="aba" id="aba-dados" role="tabpanel" hidden>
       <div class="grade-2">
         <article class="painel">
@@ -189,7 +171,7 @@
       <article class="painel notas">
         <h2>Como a base é feita</h2>
         <p><b>Fonte.</b> Dois arquivos mensais da SENATRAN, extraídos do RENAVAM: frota por UF, município e combustível (<a href="https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran/frota-de-veiculos-2026" target="_blank" rel="noopener">páginas anuais da SENATRAN no gov.br</a>); e frota por UF, município, marca/modelo e ano de fabricação, ~22 milhões de linhas por mês (<a href="https://dados.transportes.gov.br/dataset/12686da0-3d71-4499-b432-d270f785c907" target="_blank" rel="noopener">portal de dados abertos do Ministério dos Transportes</a>). Ambos contam a frota <b>registrada</b>, que inclui veículos que já não circulam e não foram baixados.</p>
-        <p><b>Tecnologia.</b> O painel usa a base por modelo: cada texto de marca/modelo do RENAVAM recebe uma classe por regra, conferida contra a tabela PBE Veicular do Inmetro e contra os emplacamentos da ABVE. O tipo de veículo (leve, moto, ônibus, caminhão) vem do PBE ou de regras próprias.</p>
+        <p><b>Tecnologia.</b> O painel usa a base por modelo: cada texto de marca/modelo do RENAVAM recebe uma classe por regra, conferida contra a tabela PBE Veicular do Inmetro. O tipo de veículo (leve, moto, ônibus, caminhão) vem do PBE ou de regras próprias.</p>
         <p><b>Sem UF.</b> Parte da frota vem sem UF ("Sem Informação"). Nos eletrificados, esse grupo tem perfil de estoque ainda não emplacado (quase todo sem ano de fabricação e concentrado em lançamentos), e por isso fica fora por padrão. O filtro "Incluir sem UF" o soma de volta.</p>
         <p><b>Licença.</b> Tabelas tratadas, gráficos e textos sob <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY 4.0</a>; código sob <a class="link-licenca" href="#" target="_blank" rel="noopener">MIT</a>. Titulares: Matheus Borges Sampaio e DEMOB/MME. A licença não alcança a marca do Governo do Brasil e do Ministério de Minas e Energia, os dados de origem, que seguem os termos de cada fonte, nem os componentes de terceiros (D3 e TopoJSON Client, ISC; fonte Rawline, SIL OFL).</p>
         <p><b>Como citar.</b> Matheus Borges Sampaio e DEMOB/MME. <i>Painel da Eletromobilidade</i>, <span id="citar-ano"></span>. Disponível em: https://borgesmath.github.io/Banco-de-dados-Eletromobilidade-/. Licença CC BY 4.0.</p>

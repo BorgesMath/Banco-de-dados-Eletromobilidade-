@@ -6,7 +6,6 @@ Exemplos::
     eletromobilidade baixar --tabela marca_modelo --anos 2026 --meses 9
     eletromobilidade baixar --tabela combustivel --anos 2025 2026
     eletromobilidade processar --entrada data/raw --saida data/processed
-    eletromobilidade abve
     eletromobilidade validar
     eletromobilidade publicar
     eletromobilidade painel
@@ -24,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import abve, coleta, pipeline
+from . import coleta, pipeline
 from .balanco import baixar_balanco, gravar_balanco
 from .base_modelo import CLASSES_DETALHE, processar_arquivos_modelo
 from .classificacao import carregar_tabela
@@ -39,12 +38,10 @@ from .publicacao import publicar
 from .validacao import validar
 
 RAW = Path("data/raw")
-ABVE = RAW / "abve"
 PROCESSED = Path("data/processed")
 CACHE = Path("data/interim/marca_modelo")
 RESULTADOS = Path("resultados")
 PAINEL = Path("painel/index.html")
-PAINEL_INTERNO = Path("painel_interno/index.html")
 INICIO_SERIE = "2020-01"
 
 
@@ -100,7 +97,7 @@ def _processar(args) -> None:
         tabelas |= conciliar_bases(tabelas)
     municipais = [tabelas[n] for n in ("combustivel_municipio", "modelo_municipio") if n in tabelas]
     tabelas["municipios_dimensao"] = dimensao_municipio(municipais)
-    tabelas |= validar(tabelas, abve.carregar(args.abve))
+    tabelas |= validar(tabelas)
 
     for caminho in pipeline.salvar(tabelas, args.saida, csv=not args.sem_csv):
         print(caminho)
@@ -145,24 +142,11 @@ def _processar(args) -> None:
                          "dados/marcas.csv):\n%s", suspeitas.head(20).to_string(index=False))
 
 
-def _abve(args) -> None:
-    if args.ate:
-        ate = tuple(int(x) for x in args.ate.split("-"))
-    else:
-        # o último mês da base por modelo: as vendas se comparam com o crescimento até ele
-        meses = [inferir_periodo(c) for c in pipeline.localizar_arquivos(RAW, "marca_modelo")]
-        if not meses:
-            raise SystemExit("Sem arquivos de marca/modelo em data/raw; informe --ate AAAA-MM.")
-        ate = max(meses)
-    for caminho in abve.baixar(args.destino, ate):
-        print(caminho)
-
-
 def _validar(args) -> None:
-    nomes = ("modelo_eletrificados", "modelos_classificados", "modelos_dimensao")
-    tabelas = {n: pd.read_parquet(args.entrada / f"{n}.parquet") for n in nomes
-               if (args.entrada / f"{n}.parquet").exists()}
-    for caminho in pipeline.salvar(validar(tabelas, abve.carregar(args.abve)), args.entrada):
+    nome = "modelos_classificados"
+    tabelas = {nome: pd.read_parquet(args.entrada / f"{nome}.parquet")} if (
+        args.entrada / f"{nome}.parquet").exists() else {}
+    for caminho in pipeline.salvar(validar(tabelas), args.entrada):
         print(caminho)
 
 
@@ -188,10 +172,8 @@ def _publicar(args) -> None:
 
 
 def _painel(args) -> None:
-    # o interno tem a aba Validação (dados da ABVE) e fica fora do repositório, em painel_interno/
-    saida = args.saida or (PAINEL_INTERNO if args.interno else PAINEL)
-    print(gerar_painel(args.entrada, saida, args.atualizar_fontes, cache_ckan=RAW / coleta.ARQUIVO_CACHE_CKAN,
-                       atualizar_malha=args.atualizar_malha, validacao=args.validacao if args.interno else None,
+    print(gerar_painel(args.entrada, args.saida or PAINEL, args.atualizar_fontes,
+                       cache_ckan=RAW / coleta.ARQUIVO_CACHE_CKAN, atualizar_malha=args.atualizar_malha,
                        arquivo_fontes=PAINEL.with_name("fontes.json")))
 
 
@@ -232,19 +214,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--cache", type=Path, default=CACHE,
                    help="agregados mensais da base por modelo (padrão: data/interim/marca_modelo)")
     p.add_argument("--sem-cache", action="store_true", help="relê todos os arquivos de marca/modelo")
-    p.add_argument("--abve", type=Path, default=ABVE,
-                   help="vendas da ABVE baixadas por 'abve' (padrão: data/raw/abve); sem elas, não há validação "
-                        "contra a ABVE")
     p.set_defaults(func=_processar)
-
-    p = sub.add_parser("abve", help="baixa as vendas de eletrificados do BI Frotas da ABVE para data/raw/abve")
-    p.add_argument("--ate", help="último mês de vendas, AAAA-MM (padrão: o último mês da base por modelo)")
-    p.add_argument("--destino", type=Path, default=ABVE)
-    p.set_defaults(func=_abve)
 
     p = sub.add_parser("validar", help="refaz as tabelas de validação a partir de data/processed, sem reprocessar")
     p.add_argument("--entrada", type=Path, default=PROCESSED)
-    p.add_argument("--abve", type=Path, default=ABVE)
     p.set_defaults(func=_validar)
 
     p = sub.add_parser("pbev", help="extrai a tabela PBE Veicular do Inmetro de um PDF para dados/pbev.csv")
@@ -272,12 +245,7 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("painel", help="gera o painel web (painel/index.html) a partir de resultados/")
     p.add_argument("--entrada", type=Path, default=RESULTADOS)
-    p.add_argument("--saida", type=Path, help="HTML de destino (padrão: painel/index.html, ou "
-                                                  "painel_interno/index.html com --interno)")
-    p.add_argument("--interno", action="store_true",
-                   help="painel de uso interno, com a aba Validação contra a ABVE; não vai para o repositório")
-    p.add_argument("--validacao", type=Path, default=PROCESSED,
-                   help="pasta com as tabelas validacao_abve_* (padrão: data/processed)")
+    p.add_argument("--saida", type=Path, help="HTML de destino (padrão: painel/index.html)")
     p.add_argument("--atualizar-fontes", action="store_true",
                    help="refaz a lista de arquivos da SENATRAN (painel/fontes.json); exige rede")
     p.add_argument("--atualizar-malha", action="store_true",

@@ -32,10 +32,6 @@ Auditoria da classificação contra a tabela PBE Veicular do Inmetro
 (propulsão e porte declarados por versão de veículo leve):
 `src/eletromobilidade/dados/pbev.csv`, extraída do PDF do ciclo publicado em
 [Veículos Automotivos (PBE veicular)](https://www.gov.br/inmetro/pt-br/assuntos/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular).
-A base também é conferida contra os emplacamentos de eletrificados leves do
-[BI Frotas da ABVE](https://abve.org.br/bi-frotas/) (`eletromobilidade abve` e
-`validar`). Essa comparação é de uso interno: nem a base da ABVE nem as tabelas da
-comparação são publicadas aqui.
 
 ## Classes de tecnologia
 

@@ -2,8 +2,7 @@
 
 Estado em 10/11/2026. O pipeline Python está fechado e testado (396 testes), e o
 escopo do repositório vai até `resultados/`. O que falta está abaixo, em ordem de
-valor. A comparação com as vendas da ABVE, feita em 23/10, está no item 8, com as
-pendências que saíram dela resolvidas.
+valor.
 
 As tabelas de `resultados/` estão em dia com o código, regeradas em 10/11 com a
 série completa nas duas bases: 76 meses de combustível e 76 de marca/modelo
@@ -48,9 +47,8 @@ município pelo mesmo código. Ela tem
 ## 2. Ampliar a série da base por modelo — feito (série mensal)
 
 **Feito em 29/10/2026**, por decisão do usuário: dezembro de 2020 a 2025 mais
-set/2026, 7 meses. Dá série anual por marca, modelo e ano de fabricação, a
-conciliação com 6 pontos (dez/2021 saiu da base por combustível, item 4) e a
-validação contra a ABVE ano a ano. Cada mês são ~22
+set/2026, 7 meses. Dá série anual por marca, modelo e ano de fabricação e a
+conciliação com 6 pontos (dez/2021 saiu da base por combustível, item 4). Cada mês são ~22
 milhões de linhas e ~130 MB, e cerca de 1,5 min de processamento sem cache.
 
 **Série mensal feita em 10/11/2026**, a pedido do usuário: jun/2020 a set/2026,
@@ -59,7 +57,7 @@ milhões de linhas e ~130 MB, e cerca de 1,5 min de processamento sem cache.
 todos eles. As razões por classe andam devagar, sem degrau de um mês para o
 outro. O único salto, jul/2024 (+27,8 mil eletrificados contra ~13 mil nos meses
 vizinhos), aparece igual no campo combustível (+29,5 mil): vem da fonte, e parte
-dele cai no grupo sem UF. A validação contra a ABVE não muda: segue por ano.
+dele cai no grupo sem UF.
 
 ## 3. Tipo de veículo — feito
 
@@ -128,8 +126,7 @@ Dois buracos distintos:
   dez/2021 e de jan/2022 são idênticos, e o conteúdo é o de janeiro: a frota
   total salta 525 mil sobre novembro e fevereiro cresce só 271 mil, num mês
   normal de 300 mil; o arquivo de marca/modelo de dez/2021, que é dezembro de
-  verdade, tem 197.557 veículos a menos; e, contra a série mensal da ABVE, o mês
-  dava +72%. Até então o excluído era jan/2022, e dez/2021 trazia a frota de
+  verdade, tem 197.557 veículos a menos. Até então o excluído era jan/2022, e dez/2021 trazia a frota de
   janeiro. É inferido dos totais, sem documento da SENATRAN, e a exceção está em
   `qualidade.CONTEUDO_DO_MES_SEGUINTE`. Vale checar se a SENATRAN republicou o
   arquivo de dezembro; se não, o furo é da fonte. A conciliação perdeu o ponto de
@@ -210,23 +207,7 @@ Nenhuma cruza com combustível, então nenhuma responde pergunta de
 eletromobilidade por si. `potencia` (`E_`) é a mais promissora: potência cruzada
 com município dá uma proxy de porte da frota. Só depois do resto.
 
-## 8. Comparação com as vendas da ABVE — feita
-
-**Feita em 23/10/2026**, na apresentação `docs/Comparação com ABVE Data v2.pptx`,
-em que o projeto passa a se chamar db-demob. É a primeira validação da base contra
-uma fonte independente.
-
-**O número comparável.** Vendas são fluxo e frota é estoque, então se compara o
-crescimento da frota com as vendas do mesmo período, só nos leves e só nas UFs
-válidas (`modelo_tipo_uf`, tipo `leve`). De dez/2020 a set/2026 os eletrificados
-leves cresceram 913.893; a ABVE vendeu 927.563 de jan/2021 a set/2026, sem os
-micro-híbridos. A frota fica 1,5% abaixo: elétrico −0,2%, plug-in −1,9%, híbrido
-−2,7%. Dos 6.321 híbridos a menos, 6.253 são os Caoa Chery da pendência 2. Com o
-histórico da ABVE no rótulo atual de cada modelo (pendência 6), a diferença cai
-para −0,2%. O deck de 23/10 traz a versão anterior às regras de plug-in da
-pendência 1 (909.699, −1,9%, plug-in −3,4%).
-
-**Três achados que mudam a leitura da base.**
+## 8. O grupo sem UF e a baixa — feito
 
 - *O painel Brasil inclui um grupo que, nos eletrificados, tem perfil de
   estoque.* É a UF e o município "Sem Informação", que vem dos dois arquivos da
@@ -234,86 +215,17 @@ pendência 1 (909.699, −1,9%, plug-in −3,4%).
   eletrificados, 99,8% não têm ano de fabricação, o grupo se concentra nos
   lançamentos mais recentes (Dolphin Mini, Geely EX2 e EX5, Jaecoo 7) e cai
   depois de jul/2026. Entre dez/2020 e set/2026 ele ganhou 62.507 leves
-  eletrificados, mais que toda a folga contra a ABVE. A leitura provável é
-  veículo já cadastrado pelo fabricante ou importador e ainda não emplacado; não
-  há documento da SENATRAN que a confirme. Para comparar com vendas, use as UFs
-  válidas.
+  eletrificados. A leitura provável é veículo já cadastrado pelo fabricante ou
+  importador e ainda não emplacado; não há documento da SENATRAN que a confirme.
+  Para comparar com vendas, use as UFs válidas. Publicado em 29/10/2026 em
+  `modelo_sem_uf`, por mês e classe, e em `qtd_sem_uf` de `modelos_classificados`.
 - *Baixa quase não aparece.* Os eletrificados leves fabricados até 2018, nas UFs
   válidas, eram 12.528 em dez/2020 e 12.563 em set/2026, com as regras de
-  09/11/2026 (12.298 e 12.317 com as de 23/10). Frota e vendas deveriam
-  empatar; o que sobra é diferença de medição, não perda de veículos.
-- *Por fabricante, a diferença está em poucos modelos.* O BI Frotas da ABVE
-  (abve.org.br/bi-frotas/) tem a base de vendas por fabricante e modelo, com o
-  texto do RENAVAM, de jan/2022 a set/2026. Para alinhar o período, dez/2021 da
-  base por modelo foi processado à parte, fora de `resultados/`. De dez/2021 a
-  set/2026 a frota de leves cresceu 876.674, contra 892.573 vendidos (−1,8%); BYD,
-  GWM, Toyota, Omoda Jaecoo e Geely batem a ±0,2%. Dos 10.737 plug-ins a menos,
-  cerca de 5,4 mil são modelos que a ABVE conta como plug-in e que, pela versão,
-  são híbridos leves de 48 V (BMW X6 40i e M Competition; Mercedes GLE 450d, AMG
-  GLE 53 e 63, GLS 450; Land Rover diesel), e cerca de 3,2 mil são plug-ins que as
-  regras daqui não reconhecem. O "fabricante" da ABVE é na prática a marca: só
-  Omoda e Jaecoo aparecem juntas.
-
-**Pendências que saíram da comparação.**
-
-1. ~~*Regras de plug-in que faltam*~~ — **feito em 29/10/2026.** Passaram a
-   plug-in o Outlander com "E" no fim (`SIGNTR E`, `HPES E`) e o `OUTLANDER
-   HYBRID` de 2018-19, os Mercedes-AMG "EP", os Panamera abreviados (`4EHST`,
-   `4EHEX`, `4SEHS`, `TSE-H`, `TSEHS`), o `CAYENNE CPH BE` e os Volvo XC60/XC90
-   `INSC EXPRES`; o `CAYENNE S HYBR` de 2011 passou a híbrido. São 4.162 plug-ins
-   leves a mais no crescimento comparável, contra os ~3,2 mil estimados; o
-   excedente é a Volvo. A validação modelo a modelo confirmou a inferência: a ABVE
-   conta XC60 e XC90 `INSC EXPRES` como PHEV. O XC40 `INSC EXPRES`, também PHEV
-   para a ABVE, entrou na regra em 09/11/2026 (381 veículos), e a Volvo fecha a
-   −0,03% (era −2,6%). Os Cayenne `E CO`, `E OF`, `ET`, `ES` passaram a elétrico
-   em 09/11/2026: a ABVE os vende como BEV.
-2. ~~*Fronteira entre híbrido e híbrido leve*~~ — **decidido em 09/11/2026.** O
-   Tiggo 7 Pro "H"/"HA" segue híbrido leve, que é o rótulo atual da ABVE: ela o
-   conta como HEV Flex até 2024 e como MHEV 48V desde 2025 (6.253 vendas como HEV
-   Flex desde 2022, com o Tiggo 5X). O plug-in da Audi é o Q5 TFSI
-   e, grafado `P-HIBRIDO`, que já estava certo; os demais Audi "HIBRIDO" e "HIB"
-   seguem a ABVE e passaram a híbrido leve (3.910 no crescimento comparável, dos
-   quais 3.722 eram híbridos e 188 combustão). Três casos em que seguir a ABVE não
-   dá resposta direta:
-   - `Q8 SB HIBRIDO` é PHEV na ABVE em 2024-25 (280) e MHEV 48V em 2026 (81). Vale
-     o rótulo mais recente, porque o RENAVAM grafa o plug-in da marca com `P-`.
-   - `A3 SD`, `A3 SB`, `RS6 AV` e `RSQ8 SB HIBRIDO` (2.381 veículos) não têm venda
-     na ABVE. Entram como híbrido leve por inferência, pela leitura dos demais.
-   - `Q5 2.0 TFSI` e `Q5 2.0 TFSI Q` (3 vendidos como PHEV, 2.419 de crescimento)
-     seguem combustão, e o `E-TRON QUATTRO` (1 vendido como PHEV) segue elétrico.
-     Os rótulos da ABVE nesses textos parecem erro pontual.
-3. ~~*Tabela de validação*~~ — **feito em 29/10/2026.** `eletromobilidade abve`
-   baixa a base da ABVE pela API pública do painel para `data/raw/abve/` (fora do
-   git, por ser dado de terceiro), e `processar` publica a comparação em
-   `validacao_abve_{tecnologia,uf,marca,modelo}`, por ano e acumulada. Modelo a
-   modelo, 848 de 856 textos da ABVE casam com a base (99,99% das vendas), e nos
-   eletrificados 98,9% das vendas têm a mesma classe nas duas fontes (99,8% pelo
-   rótulo atual). A diferença no total cai com o tempo: −7,9% em 2022, −0,8% em
-   2025, −0,05% em jan–set/2026.
-4. ~~*O grupo sem UF*~~ — **feito em 29/10/2026**: `modelo_sem_uf`, por mês e
-   classe, e `qtd_sem_uf` em `modelos_classificados`.
-5. ~~*Dizer em `resultados/` qual base vale para cada pergunta*~~ — **feito em
-   29/10/2026**: seções "Qual base usar" e "Validação" do `LEIAME.md`, geradas
-   por `publicar`, e `validacao_pbe` com a cobertura do Inmetro por mês e classe.
-6. ~~*Chegar mais perto da ABVE*~~ — **feito em 09/11/2026.** A diferença era
-   quase toda de classificação, e por quantidade quase não havia erro: de
-   jan/2022 a set/2026, −11.476 eram rótulo antigo da própria ABVE, que muda o
-   rótulo de alguns modelos com o tempo sem reescrever os anos anteriores, e
-   −3.766 eram regras faltando aqui. As regras passaram a seguir o rótulo atual
-   da ABVE onde vendas e crescimento da frota batem a ±25% (Ferrari, McLaren,
-   Renault Kangoo e Koleos, Nextem, Tangjun, Cayenne e Macan elétricos e os
-   híbridos leves Mercedes, BMW, Land Rover e Fastback "HY"). Onde não batem, o
-   texto cobre geração a combustão e ficou de fora (`TIGGO7 SPORT`: 23 vendas e
-   70 mil de crescimento). A validação sai também com o histórico no rótulo
-   atual (`vendas_abve_rotulo_atual`), o texto `BMW X5XDRIVE45E` passou a casar,
-   e as diferenças entre o HEV e o MHEV daqui e da ABVE, caso a caso, estão em
-   `docs/internos/HEV_MHEV_aqui_x_ABVE.md`, fora do git.
-7. ~~*Aviso no `LEIAME.md`*~~ — **feito em 09/11/2026.** Com as regras
-   calibradas pela ABVE, a comparação com ela deixou de ser validação
-   independente da classificação: o −0,2% no rótulo atual é, em boa parte,
-   construído. O `LEIAME.md` (gerado por `publicacao.validacao_leiame`) e a seção
-   Resultados do README dizem isso, e apontam o PBE do Inmetro como a validação
-   independente.
+  09/11/2026 (12.298 e 12.317 com as de 23/10). O crescimento da frota é, então,
+  quase todo entrada de veículo novo.
+- *Qual base vale para cada pergunta* está no `LEIAME.md`, seção "Qual base
+  usar", gerada por `publicar`, com `validacao_pbe`, a cobertura do Inmetro por
+  mês e classe (29/10/2026).
 
 ---
 
@@ -371,15 +283,12 @@ RENAVAM. Medido: os eletrificados leves fabricados até 2018 não diminuíram en
 dez/2020 e set/2026.
 
 **A divisão entre plug-in e híbrido convencional não vale pelo campo
-combustível.** O rótulo HIBRIDO PLUG-IN pega 22% dos plug-ins que a ABVE contou
-como vendidos; o resto entra como híbrido, junto com o híbrido leve e com as
-motos híbridas da Yamaha (Ray ZR e Fluo 125 Hybrid, 17 mil em set/2026, quase
-todas de 2026), que a ABVE não conta. A base por modelo reproduz as vendas por
-tecnologia com diferença de 0,2% a 2,7% (item 8). Até
-22/10/2026 este roteiro dizia o contrário: lia a razão de 4,5 entre os plug-ins
-das duas bases como erro do nome do modelo, e a comparação com a ABVE mostrou que
-o erro é do rótulo. Isso está em `resultados/LEIAME.md`, seções "Qual base usar" e
-"Validação".
+combustível.** O rótulo HIBRIDO PLUG-IN pega 22% dos plug-ins da base por
+modelo; o resto entra como híbrido, junto com o híbrido leve e com as motos
+híbridas da Yamaha (Ray ZR e Fluo 125 Hybrid, 17 mil em set/2026, quase todas de
+2026). Até 22/10/2026 este roteiro dizia o contrário: lia a razão de 4,5 entre os
+plug-ins das duas bases como erro do nome do modelo, e o erro é do rótulo. Isso
+está em `resultados/LEIAME.md`, seção "Qual base usar".
 
 **Duas classes não existem no começo da série.** O código de combustível
 plug-in só aparece no RENAVAM em **abr/2022**, e o de célula de combustível em

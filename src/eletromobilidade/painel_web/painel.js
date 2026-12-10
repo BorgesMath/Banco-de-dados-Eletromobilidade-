@@ -42,15 +42,9 @@
     classes: new Set(ELETRIFICADAS), semUF: false });
   const S = Object.assign(PADRAO(), { aba: "inicio", modoEvo: "pct", modoEnergia: "abs", metricaUF: "abs", metricaMun: "hab", limiteMun: 50, limiteMod: 50,
     buscaMun: "", buscaMod: "", ordMun: ["v", -1], ordMod: ["v", -1], tabelaEvo: false });
-  const ABAS = ["inicio", "evolucao", "estados", "municipios", "modelos", "validacao", "dados", "faq"];
-  // a aba Validação só existe no painel interno, que traz as tabelas da ABVE
-  if (!D.abve || !D.abve.tecnologia) {
-    ABAS.splice(ABAS.indexOf("validacao"), 1);
-    document.querySelector('.abas [data-aba="validacao"]')?.remove();
-    document.getElementById("aba-validacao")?.remove();
-  }
+  const ABAS = ["inicio", "evolucao", "estados", "municipios", "modelos", "dados", "faq"];
   const FILTROS = { inicio: [], evolucao: ["periodo", "uf", "tipo", "classe", "semuf"], estados: ["mes", "tipo", "classe", "semuf-nota"],
-    municipios: ["uf", "tipo", "classe"], modelos: ["uf", "tipo", "classe", "semuf"], validacao: [], dados: [], faq: [] };
+    municipios: ["uf", "tipo", "classe"], modelos: ["uf", "tipo", "classe", "semuf"], dados: [], faq: [] };
 
   // o grupo sem UF não pertence a UF nem a região: só entra com o Brasil inteiro
   const ufAtiva = (u) => (u === SU ? S.semUF && S.ufs.size === 0 : S.ufs.size === 0 || S.ufs.has(u));
@@ -297,7 +291,7 @@
   }
   const DESENHOS = {
     inicio: desenharInicio, evolucao: desenharEvolucao, estados: desenharEstados, municipios: desenharMunicipios,
-    modelos: desenharModelos, validacao: desenharValidacao, dados: desenharDados, faq: () => {},
+    modelos: desenharModelos, dados: desenharDados, faq: () => {},
   };
   function atualizar() { esconderDica(); sincronizarFiltros(); DESENHOS[S.aba](); }
 
@@ -727,44 +721,6 @@
     document.getElementById("modelo-csv").onclick = () => baixarCSV("modelos_selecao.csv",
       ["marca_modelo", "marca", ...classes.map((c) => CL[c]), "total"],
       linhas.sort((a, b) => b.v - a.v).map((l) => [l.nome, l.marca, ...classes.map((c) => l.partes[c]), l.v]));
-  }
-
-  // ---------- Validação ----------
-  function desenharValidacao() {
-    const A = D.abve;
-    if (!A || !A.tecnologia) { document.getElementById("val-tabela").innerHTML = '<div class="vazio">Sem dados da ABVE.</div>'; return; }
-    const desvio = (cresc, vendas) => {
-      if (!vendas) return "—";
-      const d = cresc / vendas - 1;
-      return `<span class="desvio${Math.abs(d) > 0.05 ? " alto" : ""}">${fVar(d)}</span>`;
-    };
-    const ordemCl = ["eletrificada", "eletrico", "hibrido_plug_in", "hibrido", "hibrido_leve"];
-    const acum = A.tecnologia.filter((r) => r[1] === "acumulado");
-    const eletr = acum.find((r) => r[2] === "eletrificada");
-    if (eletr) cartoes(document.getElementById("val-cartoes"), [
-      { rotulo: `Vendas da ABVE, ${A.periodo}`, valor: fInt(eletr[3]), det: "eletrificados leves (BEV + PHEV + HEV)" },
-      { rotulo: "Crescimento da frota na base", valor: fInt(eletr[4]), det: "mesmo período, UFs informadas" },
-      { rotulo: "Diferença", valor: fVar(eletr[4] / eletr[3] - 1), det: "contra a ABVE publicada" },
-      { rotulo: "Diferença no rótulo atual", valor: fVar(eletr[4] / eletr[5] - 1), det: "ABVE com o histórico reclassificado" },
-    ]);
-    const linhas = A.tecnologia.filter((r) => ordemCl.includes(r[2]))
-      .sort((a, b) => (b[1] === "acumulado") - (a[1] === "acumulado") || a[0].localeCompare(b[0])
-        || ordemCl.indexOf(a[2]) - ordemCl.indexOf(b[2]))
-      .map((r) => ({ periodo: r[1] === "acumulado" ? `${r[0]} (acumulado)` : r[0], classe: NOME_CL[r[2]], vendas: r[3], cresc: r[4], rot: r[5],
-        forte: r[2] === "eletrificada" }));
-    tabela(document.getElementById("val-tabela"), [
-      { k: "periodo", rot: "Período", html: (l) => (l.forte ? `<b>${esc(l.periodo)}</b>` : `<span class="etiqueta">${esc(l.periodo)}</span>`) },
-      { k: "classe", rot: "Tecnologia", html: (l) => (l.forte ? `<b>${l.classe}</b>` : l.classe) },
-      { k: "vendas", rot: "Vendas ABVE", n: true, fmt: fInt }, { k: "cresc", rot: "Crescimento da frota", n: true, fmt: fInt },
-      { k: "d", rot: "Diferença", n: true, html: (l) => desvio(l.cresc, l.vendas) },
-      { k: "d2", rot: "No rótulo atual", n: true, html: (l) => desvio(l.cresc, l.rot) },
-    ], linhas);
-    document.getElementById("val-uf-sub").textContent = `Eletrificados leves, ${A.uf_periodo} (acumulado)`;
-    const ufs = A.uf.filter((r) => r[1] === "eletrificada").map((r) => ({ uf: r[0], vendas: r[2], cresc: r[3], rot: r[4], d: r[2] ? r[3] / r[2] - 1 : null }));
-    tabela(document.getElementById("val-uf"), [
-      { k: "uf", rot: "UF" }, { k: "vendas", rot: "Vendas ABVE", n: true, fmt: fInt }, { k: "cresc", rot: "Crescimento", n: true, fmt: fInt },
-      { k: "d", rot: "Diferença", n: true, html: (l) => desvio(l.cresc, l.vendas) },
-    ], ufs, { ordem: S.ordValUf || ["vendas", -1], aoOrdenar: (o) => { S.ordValUf = o; desenharValidacao(); } });
   }
 
   // ---------- Dados ----------

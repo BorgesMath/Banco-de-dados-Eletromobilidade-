@@ -10,7 +10,7 @@ Recortes embutidos (a página tem de abrir rápido):
 * frota total e população por UF e mês, para participação e taxa por habitante;
 * município e modelo só no último mês;
 * a energia nos transportes, do BEN, por ano (``dados/ben_transportes.csv``, do próprio pacote);
-* a validação contra a ABVE e a lista dos arquivos da SENATRAN usados em cada mês.
+* a lista dos arquivos da SENATRAN usados em cada mês.
 
 Os links dos arquivos originais vêm do portal de dados abertos e do gov.br
 (``coleta.listar``) e ficam guardados em ``painel/fontes.json``, para que gerar
@@ -26,7 +26,6 @@ from __future__ import annotations
 import base64
 import json
 import logging
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -81,8 +80,7 @@ def _mes(ano, mes) -> str:
     return f"{int(ano)}-{int(mes):02d}"
 
 
-def dados_painel(resultados: str | Path, fontes: list[dict] | None = None,
-                 validacao: str | Path | None = None) -> dict:
+def dados_painel(resultados: str | Path, fontes: list[dict] | None = None) -> dict:
     """Tudo o que a página precisa, em colunas (listas paralelas) para ocupar pouco."""
     resultados = Path(resultados)
     detalhe = _ler(resultados, "modelo_eletrificados", ["ano", "mes", "uf_sigla", "cod_municipio_ibge",
@@ -166,36 +164,8 @@ def dados_painel(resultados: str | Path, fontes: list[dict] | None = None,
             "v": modelos["qtd_veiculos"].astype("int64").tolist(),
         },
         "energia": {"fonte": URL_BEN, **carregar_balanco().to_dict(orient="list")},
-        "abve": validacao_abve(validacao) if validacao else {},
         "fontes": fontes or [],
         "arquivos": arquivos_publicados(resultados),
-    }
-
-
-def validacao_abve(pasta: Path) -> dict:
-    """Vendas da ABVE x crescimento da frota (leves, UFs válidas): por ano, por UF e por marca.
-
-    Só para o painel interno: as tabelas ficam em ``data/processed``, fora de ``resultados/``.
-    """
-    pasta = Path(pasta)
-    colunas = ["vendas_abve", "crescimento_frota", "vendas_abve_rotulo_atual"]
-
-    def linhas(tabela: pd.DataFrame, chave: list[str]) -> list[list]:
-        return tabela[chave + colunas].astype({c: "int64" for c in colunas}).values.tolist()
-
-    if not any((pasta / f"validacao_abve_tecnologia.{f}").exists() for f in ("parquet", "csv")):
-        return {}
-    tecnologia = _ler(pasta, "validacao_abve_tecnologia")
-    uf = _ler(pasta, "validacao_abve_uf")
-    marca = _ler(pasta, "validacao_abve_marca")
-    acumulado = tecnologia[tecnologia["fonte_vendas"] == "acumulado"]
-    return {
-        "colunas": colunas,
-        "periodo": acumulado["periodo"].iloc[0] if len(acumulado) else "",
-        "tecnologia": linhas(tecnologia, ["periodo", "fonte_vendas", "classe"]),
-        "uf": linhas(uf[uf["fonte_vendas"] == "acumulado"], ["uf_sigla", "classe"]),
-        "uf_periodo": uf.loc[uf["fonte_vendas"] == "acumulado", "periodo"].iloc[0] if len(uf) else "",
-        "marca": linhas(marca[marca["fonte_vendas"] == "acumulado"], ["marca", "classe"]),
     }
 
 
@@ -260,10 +230,6 @@ def fontes_css(modelo: Path = MODELO) -> str:
 
 def montar_html(dados: dict, modelo: Path = MODELO) -> str:
     pagina = (modelo / "painel.html").read_text(encoding="utf-8")
-    if not dados.get("abve"):
-        # painel público: a aba Validação (interna) não vai nem como texto
-        pagina = re.sub(r'\n *<button role="tab" data-aba="validacao"[^\n]*', "", pagina)
-        pagina = re.sub(r'\n *<section class="aba" id="aba-validacao".*?</section>', "", pagina, flags=re.S)
     trocas = {
         "/*__MARCA__*/": "data:image/png;base64," + base64.b64encode((modelo / "marca_governo.png").read_bytes()).decode("ascii"),
         "/*__ESTILO__*/": fontes_css(modelo) + "\n" + (modelo / "painel.css").read_text(encoding="utf-8"),
@@ -293,12 +259,8 @@ def baixar_malha(destino: Path = MODELO / "malha_municipios.json", sessao=None) 
 
 def gerar_painel(resultados: str | Path, saida: str | Path, atualizar_fontes: bool = False,
                  cache_ckan: Path | None = None, atualizar_malha: bool = False,
-                 validacao: str | Path | None = None, arquivo_fontes: Path | None = None) -> Path:
-    """Escreve o HTML do painel; a lista de fontes fica ao lado, em ``fontes.json``.
-
-    Com ``validacao`` (a pasta com as tabelas ``validacao_abve_*``), sai o painel interno, com a
-    aba Validação; sem ela, o público, sem a aba.
-    """
+                 arquivo_fontes: Path | None = None) -> Path:
+    """Escreve o HTML do painel; a lista de fontes fica ao lado, em ``fontes.json``."""
     saida = Path(saida)
     if atualizar_malha:
         baixar_malha()
@@ -309,6 +271,6 @@ def gerar_painel(resultados: str | Path, saida: str | Path, atualizar_fontes: bo
         arquivo_fontes.write_text(json.dumps(fontes, ensure_ascii=False, indent=1), encoding="utf-8")
     else:
         fontes = json.loads(arquivo_fontes.read_text(encoding="utf-8"))
-    saida.write_text(montar_html(dados_painel(resultados, fontes, validacao)), encoding="utf-8")
+    saida.write_text(montar_html(dados_painel(resultados, fontes)), encoding="utf-8")
     log.info("Painel: %s (%.1f MB)", saida, saida.stat().st_size / 1e6)
     return saida

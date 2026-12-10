@@ -22,8 +22,7 @@ tabelas de referência que o pacote lê estão em [`dados/`](dados/README.md).
 | `populacao.py` | Estimativas de população do IBGE por município e mês |
 | `balanco.py` | Energia nos transportes, do Balanço Energético Nacional (EPE) |
 | `conciliacao.py` | Comparação entre as duas bases |
-| `abve.py` | Cliente da API pública do BI Frotas da ABVE: vendas por período, UF, modelo e tecnologia |
-| `validacao.py` | Base por modelo contra a ABVE (tecnologia, UF, marca, modelo), contra o PBE e o grupo sem UF |
+| `validacao.py` | Base por modelo contra o PBE e o grupo sem UF |
 | `publicacao.py` | Cópia para `resultados/` e geração do `LEIAME.md` e do `DICIONARIO.md` |
 | `painel.py` | Painel web (`painel/index.html`): HTML único com os dados de `resultados/` embutidos; página, estilo, D3 e a malha municipal do IBGE (TopoJSON, qualidade mínima; `painel --atualizar-malha` baixa de novo) em `painel_web/` |
 | `texto.py`, `ufs.py` | Normalização de texto e tabela de UFs |
@@ -38,19 +37,16 @@ eletromobilidade links --ano 2026
 eletromobilidade baixar --tabela marca_modelo --anos 2026 --meses 9
 eletromobilidade baixar --tabela combustivel --anos 2025 2026
 
-# 3. vendas da ABVE, para a validação (até o último mês da base por modelo)
-eletromobilidade abve
-
-# 4. gerar as bases e a validação (lê tudo em data/raw, grava em data/processed)
+# 3. gerar as bases e a validação (lê tudo em data/raw, grava em data/processed)
 eletromobilidade -v processar
 
-# refazer só a validação, sem reprocessar (depois de baixar a ABVE de novo)
+# refazer só a validação, sem reprocessar
 eletromobilidade validar
 
-# 5. publicar painéis, conciliação, validação e auditorias em resultados/ (versionado)
+# 4. publicar painéis, conciliação, validação e auditorias em resultados/ (versionado)
 eletromobilidade publicar
 
-# 6. gerar o painel web a partir de resultados/ (painel/index.html, publicado no GitHub Pages);
+# 5. gerar o painel web a partir de resultados/ (painel/index.html, publicado no GitHub Pages);
 #    --atualizar-fontes refaz a lista de links da SENATRAN (painel/fontes.json), que exige rede
 eletromobilidade painel --atualizar-fontes
 
@@ -69,9 +65,7 @@ eletromobilidade balanco
 
 Opções de `processar`: `--desde` (padrão `2020-01`; `--desde ''` usa todos os
 arquivos baixados), `--ate`, `--tabela-combustiveis` e `--regras-modelos` (CSVs
-alternativos às tabelas de `dados/`), `--sem-csv`, `--cache`, `--sem-cache` e
-`--abve` (pasta das vendas da ABVE; sem elas, a validação contra a ABVE não é
-gerada, e as do PBE e do grupo sem UF são).
+alternativos às tabelas de `dados/`), `--sem-csv`, `--cache` e `--sem-cache`.
 
 `processar` monta a base por combustível se houver arquivos de combustível, a
 base por modelo se houver arquivos de marca/modelo e a conciliação para os meses
@@ -186,9 +180,6 @@ Parquet. `publicar` copia para `resultados/` as que vão para o repositório.
 | `modelos_dimensao` | modelo | Dimensão de modelo: grafia do RENAVAM, marca canônica, origem |
 | `conciliacao_{municipio,uf,brasil}` | mês × recorte | Comparação entre as duas bases |
 | `modelo_sem_uf` | mês × classe | O grupo sem UF da base por modelo |
-| `validacao_abve_tecnologia` | período × classe | Vendas da ABVE × crescimento da frota de leves nas UFs válidas (uso interno: não vai para `resultados/`) |
-| `validacao_abve_{uf,marca}` | período × UF ou marca × classe | Idem, por recorte (uso interno) |
-| `validacao_abve_modelo` | período × modelo | Idem, com a classe da ABVE, a da base e a do PBE (uso interno) |
 | `validacao_pbe` | mês × classe | Cobertura do PBE Veicular e as duas divergências |
 | `qualidade_{combustivel,modelo}` | arquivo mensal | Linhas, frota total, ajustes aplicados e se o mês entrou na série |
 | `municipios_dimensao` | município (código IBGE) | Nome oficial, UF, região e as grafias com que a SENATRAN publicou o município |
@@ -218,31 +209,6 @@ Leitura:
   registra a maior parte dos plug-ins como GASOLINA/ELETRICO e conta o híbrido
   leve como híbrido. A soma `hibridos`, e ela mais `hibrido_leve_modelo`, é o
   que se compara.
-
-## Validação contra a ABVE
-
-**Uso interno.** As tabelas `validacao_abve_*` ficam em `data/processed`, fora do
-repositório. `publicar` não as copia para `resultados/`, e o painel público não tem a
-aba Validação. Para ver a comparação, gere o painel interno, que fica em
-`painel_interno/` (no `.gitignore`) e se compartilha só com quem deve vê-lo:
-
-```
-eletromobilidade painel --interno
-```
-
-`eletromobilidade abve` consulta o BI Frotas da ABVE pela mesma API do Power BI
-que o navegador usa, com a chave pública do painel, e grava em `data/raw/abve/`
-as vendas por ano, UF, fabricante, modelo e tecnologia (de 2022 em diante) e a
-série mensal por tecnologia (que cobre 2021). A API corta respostas grandes e
-não pagina, então cada ano é consultado UF a UF e conferido contra o total
-nacional; fatia que não fecha interrompe a coleta.
-
-A comparação é de fluxo contra estoque: vendas de um ano contra o crescimento da
-frota de dezembro a dezembro, só nos leves e nas UFs válidas. O texto do modelo
-da ABVE é o do RENAVAM sem o prefixo `I/` e com espaço no lugar da barra, então o
-casamento modelo a modelo é exato; quando não casa, tenta-se sem o sufixo de
-tecnologia que a ABVE às vezes acrescenta (`... HEV`). A marca da ABVE é a do
-modelo casado, ou o fabricante dela.
 
 Teste das regras num mês antigo (dez/2019, regras calibradas em 2026): frota
 total idêntica; elétricos 4.462 pelo modelo contra 4.367 pelo combustível

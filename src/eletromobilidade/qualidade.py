@@ -77,7 +77,7 @@ def meses_repetidos(assinaturas: dict[tuple[int, int], str]) -> dict[tuple[int, 
 # igual ao de jan/2022, e a frota dele é a de janeiro: salta 525 mil sobre novembro
 # e fevereiro cresce só 271 mil, num mês normal de 300 mil; o arquivo de marca/modelo
 # de dez/2021, que é dezembro de verdade, tem 197.557 veículos a menos. Inferido dos
-# totais e das vendas da ABVE, sem documento da SENATRAN.
+# totais, sem documento da SENATRAN.
 CONTEUDO_DO_MES_SEGUINTE = {(2021, 12)}
 
 

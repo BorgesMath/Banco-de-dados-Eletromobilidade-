@@ -17,7 +17,6 @@ e tecnologia.
 | IBGE, Estimativas de População ([SIDRA 6579](https://sidra.ibge.gov.br/tabela/6579)) | População de 1º de julho, por município | Eletrificados por mil habitantes |
 | EPE, Balanço Energético Nacional ([séries históricas](https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/BEN-Series-Historicas-Completas)) | Consumo final de energia dos transportes e a eletricidade nele, por ano, desde 2020 | Aba Início do painel; não entra na base de frota |
 | Inmetro, PBE Veicular (PDF do ciclo) | Propulsão declarada pelo fabricante, versão por versão | Auditoria da classificação por modelo e tipo de veículo leve |
-| ABVE, [BI Frotas](https://abve.org.br/bi-frotas/) | Emplacamentos de eletrificados leves por mês, UF, modelo e tecnologia, pela API pública do painel | Validação externa da base por modelo, por ano, UF, marca e modelo. Só a comparação é publicada |
 
 Os arquivos da SENATRAN não vão para o repositório; as tabelas do IBGE, da
 EPE e do Inmetro entram como instantâneos versionados em
@@ -26,8 +25,8 @@ EPE e do Inmetro entram como instantâneos versionados em
 ## Arquitetura
 
 ```
-data/raw/         arquivos da SENATRAN e vendas da ABVE      (fora do git)
-   │  eletromobilidade baixar | abve
+data/raw/         arquivos da SENATRAN                       (fora do git)
+   │  eletromobilidade baixar
    ▼
 src/eletromobilidade/   coleta, leitura, classificação, conciliação, validação
    │  eletromobilidade processar       └─ dados/  tabelas de referência e regras
@@ -61,9 +60,8 @@ agrega, sem reclassificar.
 usa o campo combustível do RENAVAM: é a contagem oficial e tem série mensal. A
 base por modelo infere a tecnologia do nome do modelo, porque o arquivo de
 marca/modelo não traz combustível: dá marca, modelo, ano de fabricação e tipo de
-veículo. A base por modelo é conferida por três lados: contra a base por
-combustível (conciliação), contra o PBE Veicular do Inmetro e contra as vendas
-da ABVE.
+veículo. A base por modelo é conferida por dois lados: contra a base por
+combustível (conciliação) e contra o PBE Veicular do Inmetro.
 
 **Frota é estoque registrado, não emplacamento.** A variação mensal é saldo, não
 venda. A baixa quase não aparece: os eletrificados leves fabricados até 2018 eram
@@ -84,8 +82,7 @@ vai para fila de revisão, não para palpite.
 mai/2020, então ela começa de fato em jun/2020. A base por modelo tem a mesma série
 mensal, jun/2020 a set/2026 (76 meses, desde 10/11/2026). A rodada completa lê
 ~8,5 GB de arquivos de marca/modelo e leva ~2 h sem cache; com o cache em
-`data/interim`, ~20 min. A validação contra a ABVE segue por ano, porque os
-períodos de venda dela são anuais.
+`data/interim`, ~20 min.
 
 ## Resultados
 
@@ -117,55 +114,16 @@ As duas bases concordam no elétrico e no total de híbridos, porque o campo
 combustível conta o híbrido leve como híbrido; divergem na divisão entre plug-in e
 híbrido convencional.
 
-**Validação contra as vendas da ABVE** (crescimento da frota de leves nas UFs
-válidas, pela base por modelo, contra emplacamentos sem micro-híbridos). A ABVE
-muda o rótulo de alguns modelos com o tempo sem reescrever os anos anteriores (o
-Tiggo 7 Pro "HA" é HEV Flex até 2024 e MHEV 48V depois), então a conta sai também
-com todo o histórico no rótulo atual de cada modelo:
-
-| Período | Frota | ABVE | Diferença | ABVE no rótulo atual | Diferença |
-|---|---:|---:|---:|---:|---:|
-| 2021 | 34.198 | 34.990 | −2,3% | 34.990 | −2,3% |
-| 2022 | 39.623 | 43.005 | −7,9% | 40.190 | −1,4% |
-| 2023 | 79.636 | 82.742 | −3,8% | 79.749 | −0,1% |
-| 2024 | 156.921 | 161.321 | −2,7% | 157.343 | −0,3% |
-| 2025 | 222.090 | 223.896 | −0,8% | 222.212 | −0,05% |
-| jan–set/2026 | 381.425 | 381.609 | −0,05% | 381.603 | −0,05% |
-| **2021 a set/2026** | **913.893** | **927.563** | **−1,5%** | **916.087** | **−0,2%** |
-
-No acumulado, contra a ABVE publicada, elétrico −0,2%, plug-in −1,9%, híbrido
-−2,7%; no rótulo atual, −0,2%, −0,5% e +0,1%. Por marca, BYD, GWM, Toyota, Geely,
-Volvo, Omoda e Jaecoo batem a ±0,2%. Modelo a modelo, 848 de 856 textos de modelo
-da ABVE casam com a base (99,99% das vendas), e nos eletrificados 98,9% das vendas
-têm a mesma classe nas duas fontes (99,8% pelo rótulo atual). Contra a ABVE
-publicada, 6.253 dos 6.321 híbridos a menos são os Caoa Chery "H"/"HA", híbridos
-leves aqui e no rótulo atual dela.
-
-**O quanto a comparação depende da ABVE.** Desde 09/11/2026 as regras de modelo
-seguem o rótulo atual da ABVE onde as vendas e o crescimento da frota do mesmo
-texto batem. A contagem continua independente: o crescimento de cada texto sai do
-RENAVAM e só é comparado com as vendas dela. O que se tomou dela foi a classe de
-257 textos, e o peso disso muda com a classe. Em elétrico, plug-in e híbrido, os
-textos que mudaram somam 3,5 mil vendas, 0,4% das vendas desses três, e a maior
-parte é regra que o nome já justificava (Renault, Ferrari, Nextem, Tangjun). Em
-híbrido leve, são 48,6 mil, 31% das vendas da classe: o nome não diz que o motor é
-de 48 V (`M.BENZ C200 AMG LINE`, `BMW X3 30 XDRIVE`, `FIAT FASTBACK IMPETUS HY`),
-e a classe veio da ABVE. Para híbrido leve, então, a diferença pequena no rótulo
-atual é em boa parte construída. A validação independente da classe é a do PBE do
-Inmetro, logo abaixo, e a do próprio RENAVAM: os híbridos do campo combustível, que
-incluem os híbridos leves, fecham com os híbridos e híbridos leves da base por
-modelo (tabela de conciliação acima).
-
 O que isso decide: **o rótulo HIBRIDO PLUG-IN do campo combustível pega só 22%
-dos plug-ins vendidos**; o resto entra como híbrido. A divisão PHEV × HEV vale
+dos plug-ins da base por modelo**; o resto entra como híbrido. A divisão PHEV × HEV vale
 pela base por modelo, não pelo campo combustível.
 
 **Contra o PBE Veicular do Inmetro** (set/2026): 78,9% da frota eletrificada da
 base por modelo casa com uma versão do PBE, e só 18 modelos (6.867 veículos) têm
 classe eletrificada que o PBE não registra.
 
-Detalhe por ano, UF, marca e modelo: `resultados/validacao_*`, com o resumo no
-[`LEIAME.md`](resultados/LEIAME.md#validação).
+Detalhe por mês e classe: `resultados/validacao_pbe.csv`, com o resumo no
+[`LEIAME.md`](resultados/LEIAME.md).
 
 **Composição por tipo** (base por modelo, set/2026): 92,9% da frota eletrificada
 é leve e 6,8% é moto. Entre os elétricos a bateria a moto é 16,9%, e era 64,6% em
@@ -192,8 +150,7 @@ eletrificados que a por combustível, e a contagem por tipo herda isso.
    Para comparar com vendas, use as UFs válidas.
 6. **3,6% da frota não tem combustível aproveitável** no cadastro. É o piso de
    incerteza de qualquer participação sobre a frota total.
-7. **Algumas regras de modelo vêm de conhecimento de mercado ou do rótulo da
-   ABVE**, não do texto (Stellantis, Caoa Chery e Audi "Hybrid" como híbrido leve,
+7. **Algumas regras de modelo vêm de conhecimento de mercado**, não do texto (Stellantis, Caoa Chery e Audi "Hybrid" como híbrido leve,
    Jaecoo 7 como plug-in, e os híbridos leves 48 V de Mercedes, BMW e Land Rover,
    em lista fechada). Cada caso está anotado na nota da regra.
 8. **A base por combustível não tem dez/2021.** O arquivo publicado para esse mês
@@ -211,7 +168,6 @@ pip install -e ".[dev]"
 eletromobilidade baixar --tabela combustivel --anos 2025 2026
 eletromobilidade baixar --tabela marca_modelo --anos 2020 2021 2022 2023 2024 2025 --meses 12
 eletromobilidade baixar --tabela marca_modelo --anos 2026 --meses 9
-eletromobilidade abve              # vendas da ABVE até o último mês da base por modelo
 eletromobilidade -v processar      # data/raw -> data/processed, com a validação
 eletromobilidade publicar          # data/processed -> resultados/
 eletromobilidade painel            # resultados/ -> painel/index.html
@@ -236,5 +192,5 @@ Licença CC BY 4.0. Indique se houve alteração.
 
 As licenças não alcançam o que pertence a terceiros: a marca do Governo do Brasil e
 do Ministério de Minas e Energia; os dados de origem da SENATRAN, do IBGE, do
-Inmetro, da EPE e da ABVE, que seguem os termos de cada fonte; D3 e TopoJSON Client
+Inmetro e da EPE, que seguem os termos de cada fonte; D3 e TopoJSON Client
 (ISC, Copyright Mike Bostock); e a fonte Rawline (SIL OFL).
