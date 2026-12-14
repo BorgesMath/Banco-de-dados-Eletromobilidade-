@@ -178,15 +178,15 @@ Todos os comandos e opções: [`src/eletromobilidade/README.md`](src/eletromobil
 
 ## Licença
 
-Titulares: Matheus Borges Sampaio e Departamento de Eletromobilidade (DEMOB), Ministério de
-Minas e Energia.
+Titular: Departamento de Eletromobilidade (DEMOB) da Secretaria Nacional de Transição
+Energética e Planejamento (SNTEP), Ministério de Minas e Energia.
 
 | O que | Licença |
 |---|---|
 | Código (`src/`, `tests/`, `.github/`), salvo o que está na linha de baixo e os componentes de terceiros | [MIT](LICENSE) |
 | Tabelas tratadas (`resultados/`), regras de classificação (`src/eletromobilidade/dados/`), gráficos e textos do painel e documentação | [CC BY 4.0](LICENSE-DADOS) |
 
-**Como citar:** Matheus Borges Sampaio e DEMOB/MME. *Painel da Eletromobilidade*. Ano.
+**Como citar:** DEMOB/SNTEP. *Painel da Eletromobilidade*. Ano.
 Disponível em: <https://borgesmath.github.io/Banco-de-dados-Eletromobilidade-/>.
 Licença CC BY 4.0. Indique se houve alteração.
 
